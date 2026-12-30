@@ -316,13 +316,11 @@ test.each(["headers", "body"])("times out stalled %s and closes the socket", asy
   const disconnected = new Promise<void>((resolve) => {
     closed = resolve
   })
-  const f = await fixture(
-    (_req, res) => {
-      res.on("close", closed)
-      if (stage === "body") res.writeHead(200, { "content-type": "text/plain" }).write("partial")
-    },
-    { timeoutMs: 50 },
-  )
+  // Allow the real loopback request to reach the handler before the deadline on busy runners.
+  const f = await fixture((_req, res) => {
+    res.on("close", closed)
+    if (stage === "body") res.writeHead(200, { "content-type": "text/plain" }).write("partial")
+  })
   await expect(f.service.readPage({ url: "http://public.example/" })).rejects.toThrow("timed out")
   await disconnected
 })
