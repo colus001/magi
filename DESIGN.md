@@ -960,7 +960,7 @@ Provider-specific fields must not become required to render or continue a conver
 
 The agent loop must have explicit limits for model steps, search requests, page reads, tool output, and response size. It has no aggregate elapsed-time deadline. Each provider invocation instead has a five-minute inactivity watchdog that resets on every normalized provider event.
 
-The provider SSE decoder also bounds pending event state to 10,485,760 string code units.
+Provider SSE framing bounds pending decoder state and completed event data to 10,485,760 string code units each.
 An oversized event becomes `InvalidProviderOutput` without copying its payload into the error.
 
 ### Model compatibility

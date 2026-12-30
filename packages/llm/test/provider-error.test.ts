@@ -4,8 +4,10 @@ import { Effect, Stream } from "effect"
 import { sseFraming, trimBaseUrl } from "../src/protocols/shared"
 
 describe("provider error classification", () => {
-  test("reports oversized SSE events as invalid provider output without retaining the payload", async () => {
-    const bytes = new TextEncoder().encode(`data: ${"x".repeat(10 * 1024 * 1024 + 1)}\n\n`)
+  test.each(["pending", "complete"])("rejects oversized %s SSE events without retaining the payload", async (state) => {
+    const bytes = new TextEncoder().encode(
+      `data: ${"x".repeat(10 * 1024 * 1024 + 1)}${state === "complete" ? "\n\n" : ""}`,
+    )
     const failure = await sseFraming(Stream.make(bytes)).pipe(Stream.runDrain, Effect.flip, Effect.runPromise)
     expect(failure.reason).toMatchObject({ _tag: "InvalidProviderOutput", route: "sse" })
     expect(JSON.stringify(failure).length).toBeLessThan(4096)
