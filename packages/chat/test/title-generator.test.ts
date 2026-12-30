@@ -81,6 +81,8 @@ describe("conversation title generation", () => {
     expect(normalizeTitle("한국 태양광 정책 조사")).toBe("한국 태양광 정책 조사")
     expect(normalizeTitle("Hello world")).toBe("Hello world")
     expect(normalizeTitle('<think>draft</think>\n# "한국 태양광 정책"')).toBe("한국 태양광 정책")
+    expect(normalizeTitle("<REASONING>draft</reasoning>“Title”<think>unfinished")).toBe("Title")
+    expect(normalizeTitle("<think>unfinished")).toBe("")
     expect(normalizeTitle("--- !!!")).toBe("")
     expect(normalizeTitle("\n  Title  \nIgnored explanation")).toBe("Title")
     expect(normalizeTitle("가".repeat(101))).toBe(`${"가".repeat(97)}...`)

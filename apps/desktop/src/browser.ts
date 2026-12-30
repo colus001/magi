@@ -309,18 +309,26 @@ export class DesktopBrowser implements BrowserBackend {
       const evaluate = (code: string) => contents.executeJavaScriptInIsolatedWorld(999, [{ code }]) as Promise<unknown>
       if (command.name === "browser_open") await page.window.loadURL(String(command.input.url))
       if (command.name === "browser_click" || command.name === "browser_fill") {
-        const action =
-          command.name === "browser_click"
-            ? "el.click();"
-            : `
+        // The isolated-world API takes source text. Only interpolate base64 data, never field text.
+        const payload = Buffer.from(
+          JSON.stringify({
+            ref: command.input.ref,
+            click: command.name === "browser_click",
+            value: command.input.value,
+          }),
+        ).toString("base64")
+        await evaluate(`(() => {
+          const bytes = Uint8Array.from(atob("${payload}"), char => char.charCodeAt(0));
+          const { ref, click, value } = JSON.parse(new TextDecoder().decode(bytes));
+          const el = globalThis.__magiElements?.get(ref);
+          if (!el || !el.isConnected || !el.getClientRects().length) throw new Error('Stale element');
+          if (click) return el.click();
           if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) || el.type === 'password' || el.type === 'file') throw new Error('Unsupported field');
           if (/password|secret|token|credential|api[-_]?key/i.test(el.name + ' ' + el.id + ' ' + el.autocomplete)) throw new Error('Credential field');
           const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
-          Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, ${JSON.stringify(command.input.value)});
-          el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));`
-        await evaluate(
-          `(() => { const el = globalThis.__magiElements?.get(${JSON.stringify(command.input.ref)}); if (!el || !el.isConnected || !el.getClientRects().length) throw new Error('Stale element'); ${action} })()`,
-        )
+          Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, value);
+          el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+        })()`)
       }
       if (command.name === "browser_scroll")
         await evaluate(`window.scrollBy(0, ${command.input.direction === "up" ? -700 : 700})`)

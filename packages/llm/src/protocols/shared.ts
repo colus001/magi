@@ -211,7 +211,11 @@ export const validateMedia = Effect.fn("ProviderShared.validateMedia")(function*
 export const validateToolFile = (route: string, part: ToolFileContent, supportedMimes: ReadonlySet<string>) =>
   validateMedia(route, { type: "media", mediaType: part.mime, data: part.uri, filename: part.name }, supportedMimes)
 
-export const trimBaseUrl = (value: string) => value.replace(/\/+$/, "")
+export const trimBaseUrl = (value: string) => {
+  let end = value.length
+  while (end && value.charAt(end - 1) === "/") end--
+  return value.slice(0, end)
+}
 
 export const toolResultText = (part: ToolResultPart) => {
   if (part.result.type === "text") return String(part.result.value)
@@ -234,6 +238,8 @@ export const errorText = (error: unknown) => {
   return "Unknown stream error"
 }
 
+const maxEventSize = 10 * 1024 * 1024
+
 /**
  * `framing` step for Server-Sent Events. Decodes UTF-8, runs the SSE channel
  * decoder, and drops empty / `[DONE]` keep-alive events so the downstream
@@ -245,10 +251,16 @@ export const errorText = (error: unknown) => {
 export const sseFraming = (bytes: Stream.Stream<Uint8Array, LLMError>): Stream.Stream<string, LLMError> =>
   bytes.pipe(
     Stream.decodeText(),
-    Stream.pipeThroughChannel(Sse.decode()),
+    Stream.pipeThroughChannel(Sse.decode({ maxEventSize })),
     Stream.catchTag("Retry", () => Stream.empty),
+    Stream.catchTag("SseError", (error) => Stream.fail(eventError("sse", error.message))),
     Stream.filter((event) => event.data.length > 0 && event.data !== "[DONE]"),
-    Stream.map((event) => event.data),
+    // The decoder bounds pending state, so check events completed within a single chunk too.
+    Stream.mapEffect((event) =>
+      event.data.length > maxEventSize
+        ? Effect.fail(eventError("sse", "Provider SSE event exceeded the size limit"))
+        : Effect.succeed(event.data),
+    ),
   )
 
 /**

@@ -2,6 +2,12 @@ import { describe, expect, test } from "vitest"
 import { isSupportedModelVariant, providerOptionsForVariant, supportedModelVariants } from "../src/variants"
 
 describe("model variants", () => {
+  test("identifies xAI mini and reasoning models", () => {
+    expect(supportedModelVariants({ provider: "xai", model: "grok-3-fast-mini" })).toContain("high")
+    expect(supportedModelVariants({ provider: "xai", model: "grok-reasoning" })).toContain("high")
+    expect(supportedModelVariants({ provider: "xai", model: "mini-grok-4" })).toEqual(["default"])
+  })
+
   test("keeps non-reasoning models at the provider default", () => {
     expect(supportedModelVariants({ provider: "openai", model: "gpt-4o" })).toEqual(["default"])
     expect(isSupportedModelVariant({ provider: "openai", model: "gpt-4o" }, "high")).toBe(false)

@@ -75,6 +75,22 @@ includes its native binding. You may replace or rebuild the shared libraries and
 debug modifications under the applicable licenses. Rebuild Magi with your
 replacement libraries and your own signing identity when required by the OS.
 
+Source downloads for the covered native libraries in the 0.1.0 desktop builds:
+
+- [libvips 8.18.8](https://github.com/libvips/libvips/releases/download/v8.18.8/vips-8.18.8.tar.xz)
+- [GLib 2.91.0](https://download.gnome.org/sources/glib/2.91/glib-2.91.0.tar.xz)
+- [libexif 0.6.26](https://github.com/libexif/libexif/releases/download/v0.6.26/libexif-0.6.26.tar.xz)
+- [libheif 1.23.7](https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz)
+- [librsvg 2.63.4](https://download.gnome.org/sources/librsvg/2.63/librsvg-2.63.4.tar.xz)
+- [Pango 1.58.2](https://download.gnome.org/sources/pango/1.58/pango-1.58.2.tar.xz)
+- [FriBidi 1.0.18](https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz)
+- [proxy-libintl 0.5](https://github.com/frida/proxy-libintl/archive/0.5.tar.gz)
+- [Cairo 1.18.6](https://cairographics.org/releases/cairo-1.18.6.tar.xz)
+
+Use the [macOS and Linux build recipe](https://github.com/lovell/sharp-libvips/blob/v1.3.5/build/posix.sh)
+for the patches and compilation flags, or the [Windows build tree](https://github.com/libvips/build-win64-mxe/tree/v8.18.8)
+and [Windows packaging script](https://github.com/lovell/sharp-libvips/blob/v1.3.5/build/win.sh).
+
 Before redistributing another build, review the actual shipped dependencies,
 preserve their notices and make the required corresponding sources available.
 The mobile source and Metro export do not grant rights to Apple SDKs, signing

@@ -167,16 +167,30 @@ const contentToSource = (content: PartContent): string => {
 }
 
 export const normalizeTitle = (value: string): string => {
-  const line = value
-    .replace(/<think>[\s\S]*?<\/think>|<reasoning>[\s\S]*?<\/reasoning>/gi, "")
+  // Scan once and keep an unfinished reasoning block out of the visible title.
+  const visible: string[] = []
+  let start = 0
+  let closing = ""
+  for (const tag of value.matchAll(/<\/?(?:think|reasoning)>/gi)) {
+    const name = tag[0].toLowerCase()
+    if (!closing && !name.startsWith("</")) {
+      visible.push(value.slice(start, tag.index))
+      closing = `</${name.slice(1)}`
+    } else if (name === closing) {
+      start = tag.index + name.length
+      closing = ""
+    }
+  }
+  if (!closing) visible.push(value.slice(start))
+  const line = visible
+    .join("")
     .split(/\r?\n/)
     .map((line) => line.trim())
     .find(Boolean)
-  const cleaned = (line ?? "")
-    .replace(/^\s*#+\s*/, "")
-    .replace(/^\s*["'“”‘’]+|["'“”‘’]+\s*$/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
+  const title = (line ?? "").replace(/^#+\s*/, "").replace(/^["'“”‘’]+/, "")
+  let end = title.length
+  while (end && `"'\u201c\u201d\u2018\u2019`.includes(title.charAt(end - 1))) end--
+  const cleaned = title.slice(0, end).replace(/\s+/g, " ").trim()
   if (!/[\p{L}\p{N}]/u.test(cleaned)) return ""
   const characters = Array.from(cleaned)
   return characters.length > 100 ? `${characters.slice(0, 97).join("")}...` : cleaned

@@ -506,6 +506,7 @@ test("selects anonymous local MCP providers deterministically and parses bounded
     text: expect.stringContaining("example.com"),
   })
   expect(JSON.stringify(await parallel.searchWeb({ query: "x" }))).not.toContain("parallel-secret")
+  expect(parseMcpSearchResponse("See https://example.com/path.,;:")[0]?.url).toBe("https://example.com/path")
   expect(
     parseMcpSearchResponse(
       JSON.stringify({ results: Array.from({ length: 20 }, (_, i) => ({ url: `https://example.com/${i}` })) }),
