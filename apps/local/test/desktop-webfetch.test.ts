@@ -25,6 +25,7 @@ async function fixture(failActivityObserver = false) {
   let redirected = false
   let responsesClosed = 0
   let failPolls = false
+  let pollStarted = false
   const page = createServer((req, res) => {
     pageReads++
     res.on("close", () => responsesClosed++)
@@ -81,7 +82,10 @@ async function fixture(failActivityObserver = false) {
   })
   app.use("/api/desktop/*", async (c, next) => {
     if (c.req.header("authorization") !== "Bearer fixture-access") return c.body(null, 401)
-    if (failPolls && c.req.path.endsWith("/poll")) return c.body(null, 503)
+    if (c.req.path.endsWith("/poll")) {
+      pollStarted = true
+      if (failPolls) return c.body(null, 503)
+    }
     await next()
   })
   app.route("/api/desktop/webfetch", createDesktopWebfetchRoutes(broker))
@@ -160,7 +164,8 @@ async function fixture(failActivityObserver = false) {
     },
   )
   client.selectCloud(origin)
-  await expect.poll(() => broker.connected()).toBe(true)
+  // Registration precedes delivery of the worker ID. Wait until the client can also disconnect it.
+  await expect.poll(() => pollStarted && broker.connected()).toBe(true)
   return {
     broker,
     client,
@@ -267,6 +272,7 @@ test("selecting another Cloud drains the old connection and binds requests to th
   const first = await fixture()
   const second = await fixture()
   await second.client.close()
+  expect(second.broker.connected()).toBe(false)
   await first.credentials.set(second.origin, second.credentials.get(second.origin)!)
   first.client.selectCloud(second.origin)
   await expect.poll(() => first.broker.connected()).toBe(false)
