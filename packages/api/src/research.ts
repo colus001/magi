@@ -312,7 +312,10 @@ export const parseMcpSearchResponse = (body: string, limit = 5, secret?: string)
   }
   const results: SearchResult[] = []
   for (const match of redacted.matchAll(/https?:\/\/[^\s)>\]}]+/g)) {
-    const url = match[0]!.replace(/[.,;:]+$/, "")
+    const candidate = match[0]!
+    let end = candidate.length
+    while (end && ".,;:".includes(candidate.charAt(end - 1))) end--
+    const url = candidate.slice(0, end)
     if (!safeHttpUrl(url) || results.some((result) => result.url === url)) continue
     results.push({ title: url, url, snippet: "" })
     if (results.length >= limit) break

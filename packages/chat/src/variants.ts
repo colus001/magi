@@ -59,6 +59,9 @@ const isReasoningModel = (selection: ModelSelection) => {
   const model = selection.model.toLowerCase()
   if (selection.provider === "anthropic") return /claude-(3-7|4)/.test(model)
   if (selection.provider === "google") return /gemini-(2\.5|3)/.test(model)
-  if (selection.provider === "xai") return /grok-(3|4).*mini|reason/.test(model)
+  if (selection.provider === "xai") {
+    const grok = model.search(/grok-[34]/)
+    return model.includes("reason") || (grok >= 0 && model.includes("mini", grok + 6))
+  }
   return /(^|[/_-])(o[134]|r1|reason|gpt-5)([/_.-]|$)/.test(model)
 }
