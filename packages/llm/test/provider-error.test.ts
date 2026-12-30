@@ -1,8 +1,16 @@
 import { describe, expect, test } from "vitest"
 import { isContextOverflow } from "../src"
-import { trimBaseUrl } from "../src/protocols/shared"
+import { Effect, Stream } from "effect"
+import { sseFraming, trimBaseUrl } from "../src/protocols/shared"
 
 describe("provider error classification", () => {
+  test("reports oversized SSE events as invalid provider output without retaining the payload", async () => {
+    const bytes = new TextEncoder().encode(`data: ${"x".repeat(10 * 1024 * 1024 + 1)}\n\n`)
+    const failure = await sseFraming(Stream.make(bytes)).pipe(Stream.runDrain, Effect.flip, Effect.runPromise)
+    expect(failure.reason).toMatchObject({ _tag: "InvalidProviderOutput", route: "sse" })
+    expect(JSON.stringify(failure).length).toBeLessThan(4096)
+  })
+
   test("removes trailing slashes only from provider base URLs", () => {
     expect(trimBaseUrl("https://example.test/v1///")).toBe("https://example.test/v1")
     expect(trimBaseUrl("///")).toBe("")
