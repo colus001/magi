@@ -177,8 +177,9 @@ export class MagiValidationError extends Error {
 // Never extract fragments or repair missing fields from untrusted model output.
 const parseOutput = (output: string): unknown => {
   const trimmed = output.trim()
-  const fenced = /^```(?:json)?\s*\n([\s\S]*?)\n```$/i.exec(trimmed)
-  return JSON.parse(fenced?.[1] ?? trimmed)
+  const opening = /^```(?:json)?[^\S\n]*\n/i.exec(trimmed)
+  if (opening && trimmed.endsWith("\n```")) return JSON.parse(trimmed.slice(opening[0].length, -4))
+  return JSON.parse(trimmed)
 }
 
 const invalid = (

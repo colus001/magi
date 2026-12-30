@@ -99,14 +99,15 @@ const main = async () => {
     assert(String(opened.text).includes("Research fixture"))
     const elements = opened.interactive as Record<string, unknown>[]
     const inputRef = String(elements.find((item) => item.tag === "input")?.ref)
-    const filled = object(await run("browser_fill", { pageId, ref: inputRef, value: "Chromium" }))
+    const value = `Chromium "Magi" · 안녕 \\ 🌐`
+    const filled = object(await run("browser_fill", { pageId, ref: inputRef, value }))
     const buttonRef = String(
       (filled.interactive as Record<string, unknown>[]).find((item) => item.tag === "button")?.ref,
     )
     await run("browser_click", { pageId, ref: buttonRef })
     await delay(200)
     const snapshot = object(await run("browser_snapshot", { pageId }))
-    assert(String(snapshot.text).includes("Fixture evidence: Chromium"))
+    assert(String(snapshot.text).includes(`Fixture evidence: ${value}`))
     const network = object(await run("browser_network_requests", { pageId }))
     const data = (network.requests as Record<string, unknown>[]).find((item) => String(item.url).endsWith("/data"))
     assert(data)

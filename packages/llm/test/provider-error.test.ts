@@ -1,7 +1,13 @@
 import { describe, expect, test } from "vitest"
 import { isContextOverflow } from "../src"
+import { trimBaseUrl } from "../src/protocols/shared"
 
 describe("provider error classification", () => {
+  test("removes trailing slashes only from provider base URLs", () => {
+    expect(trimBaseUrl("https://example.test/v1///")).toBe("https://example.test/v1")
+    expect(trimBaseUrl("///")).toBe("")
+  })
+
   test("classifies provider token limit messages as context overflow", () => {
     const messages = [
       "tokens in request more than max tokens allowed",
@@ -13,6 +19,8 @@ describe("provider error classification", () => {
       "Prompt has 5,958,968 tokens, but the configured context size is 256,000 tokens",
       "Too many tokens",
       "Token limit exceeded",
+      "400 (no body)",
+      "413 status code (no body)",
     ]
 
     expect(messages.every(isContextOverflow)).toBe(true)
