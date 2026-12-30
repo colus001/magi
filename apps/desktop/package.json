@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@magi/desktop",
+  "license": "AGPL-3.0-only",
+  "version": "0.1.0",
+  "description": "Magi local-first personal chat desktop application",
+  "homepage": "https://magi.bvlt.run",
+  "author": "Magi contributors",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsup src/main.ts --format esm --platform node --external electron --dts --clean",
+    "dev": "pnpm build && electron . --dev",
+    "lint": "oxlint . --ignore-pattern '**/node_modules/**' --ignore-pattern '**/dist/**' --ignore-pattern '**/release/**'",
+    "package:mac": "node node_modules/electron/install.js && electron-builder --mac --arm64 --x64 --publish never",
+    "package:win": "node node_modules/electron/install.js && electron-builder --win --x64 --publish never",
+    "package:linux": "node node_modules/electron/install.js && electron-builder --linux --x64 --publish never",
+    "test": "vitest run --passWithNoTests",
+    "test:browser": "tsup e2e/browser-smoke.ts --format esm --platform node --external electron --out-dir dist/browser-smoke && electron dist/browser-smoke/browser-smoke.js",
+    "test:package": "tsx e2e/package-smoke.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@magi/api": "workspace:*",
+    "@magi/chat": "workspace:*",
+    "@magi/i18n": "workspace:*",
+    "@magi/local": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "electron": "44.13.3",
+    "electron-builder": "26.15.3",
+    "tsup": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "build": {
+    "appId": "chat.magi.desktop",
+    "productName": "Magi",
+    "artifactName": "Magi-${version}-${os}-${arch}.${ext}",
+    "asar": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "node_modules/electron/dist",
+        "to": "licenses/electron",
+        "filter": [
+          "LICENSE",
+          "LICENSES.chromium.html"
+        ]
+      },
+      {
+        "from": "../../licenses",
+        "to": "licenses"
+      },
+      {
+        "from": "../../LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "../../THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "from": "../web/dist",
+        "to": "web"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "hardenedRuntime": true,
+      "icon": "build/icon.icns",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "executableName": "magi",
+      "category": "Office",
+      "maintainer": "Magi contributors <colus001@users.noreply.github.com>",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    },
+    "dmg": {
+      "title": "Magi ${version}"
+    }
+  }
+}

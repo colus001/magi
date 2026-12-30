@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@magi/api",
+  "license": "AGPL-3.0-only",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --platform node --dts --clean",
+    "dev": "tsup src/index.ts --format esm --platform node --dts --watch",
+    "lint": "oxlint . --ignore-pattern '**/node_modules/**' --ignore-pattern '**/dist/**'",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@magi/chat": "workspace:*",
+    "@magi/llm": "workspace:*",
+    "@magi/storage": "workspace:*",
+    "dom-serializer": "catalog:",
+    "effect": "catalog:",
+    "hono": "catalog:",
+    "htmlparser2": "catalog:",
+    "turndown": "catalog:"
+  },
+  "devDependencies": {
+    "@magi/client": "workspace:*",
+    "@hono/node-server": "catalog:",
+    "@types/node": "catalog:",
+    "@types/turndown": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

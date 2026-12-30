@@ -1,0 +1,74 @@
+services:
+  postgres:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: magi
+      POSTGRES_USER: magi
+      POSTGRES_PASSWORD: ${MAGI_POSTGRES_PASSWORD:?set MAGI_POSTGRES_PASSWORD}
+    volumes:
+      - magi-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U magi -d magi"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  magi:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MAGI_CLOUD_POSTGRES_URL: postgresql://magi:${MAGI_POSTGRES_PASSWORD}@postgres:5432/magi
+      MAGI_CLOUD_ATTACHMENT_DIR: /var/lib/magi/attachments
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/firebase.json
+      MAGI_CLOUD_ORIGIN: ${MAGI_CLOUD_ORIGIN:?set MAGI_CLOUD_ORIGIN}
+      MAGI_CLOUD_CREDENTIAL_KEY: ${MAGI_CLOUD_CREDENTIAL_KEY:?set MAGI_CLOUD_CREDENTIAL_KEY}
+      MAGI_CLOUD_MAX_RUNTIMES: ${MAGI_CLOUD_MAX_RUNTIMES:-16}
+      MAGI_CLOUD_RUNTIME_IDLE_SECONDS: ${MAGI_CLOUD_RUNTIME_IDLE_SECONDS:-900}
+      MAGI_CLOUD_MAX_CONCURRENT_REQUESTS: ${MAGI_CLOUD_MAX_CONCURRENT_REQUESTS:-128}
+      MAGI_CLOUD_MAX_CONCURRENT_REQUESTS_PER_USER: ${MAGI_CLOUD_MAX_CONCURRENT_REQUESTS_PER_USER:-32}
+      MAGI_CLOUD_MAX_CONCURRENT_RUNS: ${MAGI_CLOUD_MAX_CONCURRENT_RUNS:-8}
+      MAGI_CLOUD_MAX_CONCURRENT_RUNS_PER_USER: ${MAGI_CLOUD_MAX_CONCURRENT_RUNS_PER_USER:-2}
+      MAGI_CLOUD_MAX_CONCURRENT_TOOLS: ${MAGI_CLOUD_MAX_CONCURRENT_TOOLS:-8}
+      MAGI_CLOUD_MAX_CONCURRENT_TOOLS_PER_USER: ${MAGI_CLOUD_MAX_CONCURRENT_TOOLS_PER_USER:-2}
+      MAGI_CLOUD_MAX_CONCURRENT_STORAGE: ${MAGI_CLOUD_MAX_CONCURRENT_STORAGE:-4}
+      MAGI_CLOUD_MAX_CONCURRENT_STORAGE_PER_USER: ${MAGI_CLOUD_MAX_CONCURRENT_STORAGE_PER_USER:-2}
+      MAGI_CLOUD_MAX_ATTACHMENT_BYTES_PER_USER: ${MAGI_CLOUD_MAX_ATTACHMENT_BYTES_PER_USER:-2147483648}
+      MAGI_CLOUD_MAX_ATTACHMENTS_PER_USER: ${MAGI_CLOUD_MAX_ATTACHMENTS_PER_USER:-512}
+      MAGI_MAX_VIDEO_BYTES: ${MAGI_MAX_VIDEO_BYTES:-20000000}
+      MAGI_MEDIA_RETENTION_SECONDS: ${MAGI_MEDIA_RETENTION_SECONDS:-86400}
+      MAGI_SERVER_NAME: ${MAGI_SERVER_NAME:-Magi Cloud}
+      MAGI_CLOUD_ALLOWED_HOSTS: ${MAGI_CLOUD_ALLOWED_HOSTS:-}
+      MAGI_CLOUD_ALLOWED_ORIGINS: ${MAGI_CLOUD_ALLOWED_ORIGINS:-}
+      MAGI_FIREBASE_API_KEY: ${MAGI_FIREBASE_API_KEY:?set MAGI_FIREBASE_API_KEY}
+      MAGI_FIREBASE_AUTH_DOMAIN: ${MAGI_FIREBASE_AUTH_DOMAIN:?set MAGI_FIREBASE_AUTH_DOMAIN}
+      MAGI_FIREBASE_PROJECT_ID: ${MAGI_FIREBASE_PROJECT_ID:?set MAGI_FIREBASE_PROJECT_ID}
+      MAGI_FIREBASE_APP_ID: ${MAGI_FIREBASE_APP_ID:?set MAGI_FIREBASE_APP_ID}
+    ports:
+      - "127.0.0.1:4124:4124"
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    volumes:
+      - magi-attachments:/var/lib/magi/attachments
+    secrets:
+      - source: firebase-admin
+        target: firebase.json
+        uid: "1000"
+        gid: "1000"
+        mode: 0400
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  magi-attachments:
+  magi-postgres:
+
+secrets:
+  firebase-admin:
+    file: ${MAGI_FIREBASE_CREDENTIALS_PATH:?set MAGI_FIREBASE_CREDENTIALS_PATH}

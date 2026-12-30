@@ -1,0 +1,11 @@
+/.github/ @colus001
+/apps/cloud/ @colus001
+/apps/desktop/ @colus001
+/apps/mobile/eas.json @colus001
+/packages/api/ @colus001
+/packages/storage/ @colus001
+/Dockerfile @colus001
+/deploy/ @colus001
+/LICENSE @colus001
+/licenses/ @colus001
+/pnpm-workspace.yaml @colus001

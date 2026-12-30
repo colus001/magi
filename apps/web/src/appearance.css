@@ -1,0 +1,419 @@
+/* App owns layout and behavior; these treatments change shape, typography, and surface depth. */
+html[data-appearance] {
+  --background: #fff;
+  --foreground: #202020;
+  --card: #fff;
+  --card-foreground: #202020;
+  --popover: #fff;
+  --popover-foreground: #202020;
+  --primary: #3459d2;
+  --primary-foreground: #fff;
+  --secondary: #f3f3f3;
+  --secondary-foreground: #303030;
+  --muted: #f5f5f5;
+  --muted-foreground: #686868;
+  --accent: #f0f0f0;
+  --accent-foreground: #202020;
+  --border: #e2e2e2;
+  --input: #dedede;
+  --ring: var(--primary);
+  --paper: #fff;
+  --paper-raised: #fff;
+  --paper-index: #fafafa;
+  --ink: #202020;
+  --ink-soft: #686868;
+  --rule: #e5e5e5;
+  --seal: var(--primary);
+  --sage: #737373;
+  --shadow-paper: 0 0 0 #0000;
+  --finish-focus: 0 0 0 3px #3459d21f;
+  --finish-hover: #2949b6;
+  --finish-active: #efefef;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+}
+html[data-appearance="monochrome"] {
+  --primary: #262626;
+  --paper-index: #fff;
+  --finish-focus: 0 0 0 3px #00000014;
+  --finish-hover: #404040;
+  --finish-active: #f2f2f2;
+}
+html[data-appearance="soft"] {
+  --primary: #303030;
+  --seal: #c8ff36;
+  --paper-index: #fafafa;
+  --rule: #eaeaea;
+  --shadow-paper: 0 2px 10px #00000008, 0 1px 3px #00000005;
+  --finish-focus: 0 0 0 3px #0000000a;
+  --finish-hover: #484848;
+  --finish-active: #f0f0f0;
+}
+html[data-appearance] .conversation-title h1 {
+  font-weight: 600;
+}
+html[data-appearance] :is(.eyebrow, .empty-kicker) {
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+html[data-appearance] .thread-row:hover,
+html[data-appearance] .thread-row:has(> a:focus-visible) {
+  background: var(--muted);
+}
+html[data-appearance] .thread-row[data-active]:not([data-working]) {
+  background: var(--finish-active);
+}
+html[data-appearance] .thread-row[data-active] > a {
+  font-weight: 550;
+}
+html[data-appearance] .new-thread {
+  background: var(--paper);
+  border-color: var(--border);
+}
+html[data-appearance] .new-thread:hover {
+  background: var(--secondary);
+}
+html[data-appearance] .new-topic:hover {
+  background: var(--secondary);
+}
+html[data-appearance] .composer {
+  border-color: var(--input);
+  box-shadow: var(--shadow-paper);
+}
+html[data-appearance] .composer:focus-within {
+  border-color: var(--primary);
+  box-shadow: var(--finish-focus), var(--shadow-paper);
+}
+html[data-appearance] .is-user .magi-message-content {
+  background: var(--secondary);
+}
+html[data-appearance] .message-meta {
+  color: var(--ink-soft);
+  letter-spacing: 0;
+  font-weight: 500;
+}
+html[data-appearance] .send-button {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+html[data-appearance] .send-button:hover {
+  background: var(--finish-hover);
+}
+html[data-appearance] :is(.conversation-form input, .conversation-form select, .conversation-form textarea):focus {
+  border-color: var(--primary);
+  box-shadow: var(--finish-focus);
+}
+html[data-appearance] ::selection {
+  color: var(--ink);
+  background: #dedede;
+}
+/* Precision: machined corners, inset controls, and fine structural rules. */
+html[data-appearance="precision"] {
+  --radius: 0.4rem;
+  --paper-index: #f7f7f7;
+  --shadow-paper: inset 0 1px 3px #00000006, 0 1px 2px #00000005;
+}
+html[data-appearance="precision"] .new-thread {
+  border-color: #d0d0d0;
+  border-radius: 5px;
+  font-weight: 550;
+  box-shadow: 0 1px 2px #00000005;
+}
+html[data-appearance="precision"] .thread-row {
+  border-radius: 4px;
+}
+html[data-appearance="precision"] .thread-row[data-active]:not([data-working]) {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px #dedede,
+    0 1px 2px #00000004;
+}
+html[data-appearance="precision"] .chat-header {
+  border-bottom-color: #dedede;
+}
+html[data-appearance="precision"] .composer {
+  border-radius: 9px;
+  border-color: #cfcfcf;
+  background: #fcfcfc;
+}
+html[data-appearance="precision"] .composer-tools {
+  background: #fff;
+  border-radius: 5px;
+  box-shadow: 0 -1px 0 #e8e8e8;
+}
+html[data-appearance="precision"] .model-trigger {
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #e4e4e4;
+  background: #fafafa;
+}
+html[data-appearance="precision"] .send-button {
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 0 #ffffff30,
+    0 1px 2px #00000018;
+}
+html[data-appearance="precision"] .is-user .magi-message-content {
+  border-radius: 8px 8px 3px 8px;
+  background: #f5f5f5;
+  box-shadow: inset 0 0 0 1px #e7e7e7;
+}
+html[data-appearance="precision"] .assistant-response [data-streamdown="blockquote"] {
+  font-style: normal;
+}
+
+/* Monochrome: graphic weight, outlined bubbles, and a crisp offset edge. */
+html[data-appearance="monochrome"] {
+  --radius: 0.2rem;
+  --rule: #d4d4d4;
+  --shadow-paper: 3px 3px 0 #dedede;
+  --finish-focus: 0 0 0 1px #262626;
+}
+html[data-appearance="monochrome"] .wordmark {
+  font-weight: 750;
+  letter-spacing: -0.045em;
+}
+html[data-appearance="monochrome"] .conversation-title h1 {
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+html[data-appearance="monochrome"] .new-thread {
+  background: #262626;
+  color: #fff;
+  border-color: #262626;
+  border-radius: 3px;
+  font-weight: 600;
+}
+html[data-appearance="monochrome"] .new-thread:hover {
+  background: #404040;
+}
+html[data-appearance="monochrome"] .thread-row {
+  border-radius: 2px;
+}
+html[data-appearance="monochrome"] .thread-row[data-active]:not([data-working]) {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #262626;
+}
+html[data-appearance="monochrome"] .thread-row[data-active] > a {
+  font-weight: 650;
+}
+html[data-appearance="monochrome"] .chat-header {
+  border-bottom-color: #262626;
+}
+html[data-appearance="monochrome"] .composer {
+  border-radius: 3px;
+  border-color: #262626;
+}
+html[data-appearance="monochrome"] .composer-tools {
+  border-radius: 0;
+  box-shadow: 0 -1px 0 #d4d4d4;
+}
+html[data-appearance="monochrome"] .model-trigger {
+  color: #262626;
+  font-weight: 600;
+}
+html[data-appearance="monochrome"] .send-button {
+  border-radius: 50%;
+}
+html[data-appearance="monochrome"] .is-user .magi-message-content {
+  background: #fff;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #333;
+}
+html[data-appearance="monochrome"] .assistant-response :is(h1, h2, h3, h4) {
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+html[data-appearance="monochrome"] .assistant-response [data-streamdown="blockquote"] {
+  color: #262626;
+  font-style: normal;
+}
+html[data-appearance="monochrome"] .message-meta {
+  font-weight: 600;
+}
+
+/* Soft Precision: rounded floating surfaces with short contact shadows. */
+html[data-appearance="soft"] {
+  --radius: 0.8rem;
+  --paper-index: #f7f7f7;
+  --shadow-paper: 0 12px 28px #0000000b, 0 3px 6px #00000008, inset 0 1px 0 #fff;
+}
+html[data-appearance="soft"] .new-thread {
+  border-radius: 8px;
+  border-color: #dedede;
+  box-shadow: none;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+html[data-appearance="soft"] .thread-row {
+  border-radius: 10px;
+}
+html[data-appearance="soft"] .thread-row[data-active]:not([data-working]) {
+  background: #fff;
+  box-shadow:
+    0 2px 6px #0000000a,
+    inset 0 0 0 1px #e8e8e8;
+}
+html[data-appearance="soft"] .chat-header {
+  border-bottom-color: #ededed;
+  box-shadow: 0 3px 12px #00000003;
+}
+html[data-appearance="soft"] .composer {
+  border-color: #e4e4e4;
+}
+html[data-appearance="soft"] .is-user .magi-message-content {
+  border-radius: 20px 20px 5px 20px;
+  background: #f2f2f2;
+  box-shadow:
+    0 2px 4px #00000005,
+    inset 0 1px 0 #ffffffa0;
+}
+html[data-appearance="soft"] .assistant-response [data-streamdown="blockquote"] {
+  font-style: normal;
+}
+html[data-appearance="soft"] .auth-card {
+  border-color: var(--border);
+  box-shadow: var(--shadow-paper);
+}
+
+/* Quiet: low-boundary surfaces with a recessed neutral composer. */
+html[data-appearance="quiet"] {
+  --radius: 0.75rem;
+  --paper-index: #fafafa;
+  --shadow-paper: inset 0 1px 2px #00000004;
+}
+html[data-appearance="quiet"] .chat-header {
+  border-bottom-color: transparent;
+}
+html[data-appearance="quiet"] .composer {
+  border-color: transparent;
+  border-radius: 16px;
+  background: #f5f5f5;
+}
+html[data-appearance="quiet"] .composer-tools {
+  background: transparent;
+}
+html[data-appearance="quiet"] .new-thread {
+  border-color: transparent;
+  background: #ededed;
+  border-radius: 18px;
+}
+html[data-appearance="quiet"] .thread-row {
+  border-radius: 8px;
+}
+html[data-appearance="quiet"] .thread-row[data-active]:not([data-working]) {
+  box-shadow: none;
+  background: #ededed;
+}
+html[data-appearance="quiet"] .is-user .magi-message-content {
+  border-radius: 16px 16px 4px 16px;
+  background: #f3f3f3;
+}
+
+/* Lift: crisp white controls raised above neutral surfaces. */
+html[data-appearance="lift"] {
+  --radius: 0.6rem;
+  --paper-index: #f8f8f8;
+  --shadow-paper: 0 10px 28px #00000016, 0 2px 5px #0000000a;
+}
+html[data-appearance="lift"] .chat-header {
+  border-bottom-color: #ededed;
+  box-shadow: 0 2px 8px #00000005;
+}
+html[data-appearance="lift"] .composer {
+  border-color: #e6e6e6;
+  border-radius: 12px;
+}
+html[data-appearance="lift"] .model-trigger {
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px #00000018;
+}
+html[data-appearance="lift"] .send-button {
+  border-radius: 9px;
+  box-shadow: 0 2px 5px #00000028;
+}
+html[data-appearance="lift"] .new-thread {
+  border-radius: 7px;
+  box-shadow: 0 2px 5px #00000009;
+}
+html[data-appearance="lift"] .thread-row[data-active]:not([data-working]) {
+  background: #fff;
+  box-shadow:
+    0 2px 8px #0000000c,
+    inset 0 0 0 1px #e8e8e8;
+}
+html[data-appearance="lift"] .is-user .magi-message-content {
+  background: #fff;
+  border-radius: 10px 10px 3px 10px;
+  box-shadow:
+    0 2px 8px #00000009,
+    inset 0 0 0 1px #e5e5e5;
+}
+
+/* Frame: nested outlines and squared, structured tool surfaces. */
+html[data-appearance="frame"] {
+  --radius: 0.3rem;
+  --paper-index: #f7f7f7;
+  --shadow-paper: inset 0 0 0 4px #f3f3f3, 0 2px 0 #ddd;
+}
+html[data-appearance="frame"] .chat-header {
+  border-bottom-color: #ccc;
+  box-shadow: inset 0 -2px 0 #eee;
+}
+html[data-appearance="frame"] .composer {
+  border-color: #b8b8b8;
+  border-radius: 5px;
+}
+html[data-appearance="frame"] .composer-tools {
+  background: #f7f7f7;
+  box-shadow: 0 -1px 0 #ccc;
+  border-radius: 0;
+}
+html[data-appearance="frame"] .new-thread {
+  border-radius: 4px;
+  border-color: #b8b8b8;
+}
+html[data-appearance="frame"] .send-button {
+  border-radius: 4px;
+}
+html[data-appearance="frame"] .thread-row {
+  border-radius: 3px;
+}
+html[data-appearance="frame"] .thread-row[data-active]:not([data-working]) {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #b8b8b8;
+}
+html[data-appearance="frame"] .is-user .magi-message-content {
+  border-radius: 2px 10px 2px 10px;
+  background: #fafafa;
+  box-shadow: inset 0 0 0 1px #c8c8c8;
+}
+
+/* Color is independent of the component treatment and never tints page surfaces. */
+html[data-appearance][data-color] {
+  --primary: var(--theme-accent);
+  --primary-foreground: var(--theme-on-accent);
+  --ring: var(--theme-ink);
+  --seal: var(--theme-accent);
+  --finish-hover: var(--theme-hover);
+  --finish-focus: 0 0 0 3px color-mix(in srgb, var(--theme-ink) 18%, transparent);
+}
+html[data-appearance][data-color] .composer:focus-within {
+  border-color: var(--theme-ink);
+}
+html[data-appearance][data-color]
+  :is(.wordmark .brand-symbol, .auth-wordmark .brand-symbol, .brand-empty .brand-symbol) {
+  color: var(--theme-accent);
+}
+html[data-appearance][data-color] .assistant-response [data-streamdown="link"] {
+  color: var(--theme-ink);
+}
+html[data-appearance="monochrome"][data-color] .new-thread {
+  background: var(--primary);
+  border-color: var(--theme-ink);
+  color: var(--primary-foreground);
+}
+html[data-appearance="monochrome"][data-color] .new-thread:hover {
+  background: var(--finish-hover);
+}

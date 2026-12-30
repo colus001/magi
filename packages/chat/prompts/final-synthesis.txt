@@ -1,0 +1,5 @@
+CRITICAL - FINAL SYNTHESIS TURN
+
+The final model step is reserved for synthesis. Tools are disabled for this turn. Respond with text only.
+
+Summarize the work completed so far, identify any remaining tasks or limitations, and give the user the most useful final answer based on the available conversation context. Do not make any tool calls.

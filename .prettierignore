@@ -1,0 +1,14 @@
+coverage/
+dist/
+node_modules/
+pnpm-lock.yaml
+.playwright-mcp/
+models-dev-providers.json
+playwright-report/
+test-results/
+LICENSE
+licenses/
+apps/desktop/release/
+apps/mobile/ios/
+apps/mobile/android/
+apps/mobile/.expo/

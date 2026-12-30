@@ -1,0 +1,1 @@
+Ask the user one essential clarification about their own facts or priorities before improving the answer. Supply a concise question and two to four meaningful options. This pauses the review until the user responds. Do not ask a factual question that the user cannot resolve or use this tool after receiving a clarification.

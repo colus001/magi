@@ -1,0 +1,3 @@
+Approval strictness: lenient.
+Approve when the core direction is sound and useful for the user's purpose, even if some supporting detail, precision, or secondary assumptions could be improved. Keep tolerable weaknesses in observations. Request revision for a clear error, contradiction, or omission that would materially mislead the user or defeat the task. Withhold only when indispensable missing information makes even this practical judgment impossible.
+This is an acceptance threshold, not a request for favorable votes. Never invent evidence, overlook a decisive defect, or approve an answer that does not address the task. Cosmetic preferences and merely imaginable objections are not blockers.

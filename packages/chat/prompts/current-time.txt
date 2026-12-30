@@ -1,0 +1,1 @@
+Runtime clock (UTC). Interpret relative dates using the user's IANA timeZone when provided. Message timestamps describe when those messages were sent or received, not the current time. Do not infer a time zone from the user's language.

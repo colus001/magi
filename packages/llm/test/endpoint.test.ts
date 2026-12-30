@@ -1,0 +1,55 @@
+import { describe, expect, test } from "vitest"
+import { LLM } from "../src"
+import * as OpenAIChat from "../src/protocols/openai-chat"
+import { Endpoint } from "../src/route"
+import { Model } from "../src/schema"
+
+const request = () =>
+  LLM.request({
+    model: Model.make({
+      id: "model-1",
+      provider: "test",
+      route: OpenAIChat.route,
+    }),
+    prompt: "hello",
+  })
+
+describe("Endpoint", () => {
+  test("appends a static path to the model's baseURL", () => {
+    const url = Endpoint.render(Endpoint.path("/chat", { baseURL: "https://api.example.test/v1/" }), {
+      request: request(),
+      body: {},
+    })
+
+    expect(url.toString()).toBe("https://api.example.test/v1/chat")
+  })
+
+  test("endpoint query params are appended to the rendered URL", () => {
+    const url = Endpoint.render(
+      Endpoint.path("/chat?alt=sse", {
+        baseURL: "https://custom.example.test/root/",
+        query: { "api-version": "2026-01-01", alt: "json" },
+      }),
+      {
+        request: request(),
+        body: {},
+      },
+    )
+
+    expect(url.toString()).toBe("https://custom.example.test/root/chat?alt=json&api-version=2026-01-01")
+  })
+
+  test("path may be a function of the validated body", () => {
+    const url = Endpoint.render(
+      Endpoint.path<{ readonly modelId: string }>(({ body }) => `/models/${encodeURIComponent(body.modelId)}/stream`, {
+        baseURL: "https://api.example.test",
+      }),
+      {
+        request: request(),
+        body: { modelId: "model:1" },
+      },
+    )
+
+    expect(url.toString()).toBe("https://api.example.test/models/model%3A1/stream")
+  })
+})

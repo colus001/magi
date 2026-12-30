@@ -1,0 +1,150 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "globalPassThroughEnv": [
+    "MAGI_API_HOST",
+    "MAGI_API_PORT",
+    "MAGI_API_URL",
+    "MAGI_LOCAL_ORIGIN",
+    "MAGI_LOCAL_ALLOWED_HOSTS",
+    "MAGI_LOCAL_ALLOWED_ORIGINS",
+    "MAGI_SERVER_NAME",
+    "MAGI_OPENAI_OAUTH_PORT",
+    "MAGI_CLOUD_ATTACHMENT_DIR",
+    "MAGI_CLOUD_CREDENTIAL_KEY",
+    "MAGI_CLOUD_HOST",
+    "MAGI_CLOUD_MAX_RUNTIMES",
+    "MAGI_CLOUD_ORIGIN",
+    "MAGI_CLOUD_PORT",
+    "MAGI_CLOUD_POSTGRES_SCHEMA",
+    "MAGI_CLOUD_POSTGRES_URL",
+    "MAGI_CLOUD_RUNTIME_IDLE_SECONDS",
+    "MAGI_FIREBASE_API_KEY",
+    "MAGI_FIREBASE_APP_ID",
+    "MAGI_FIREBASE_AUTH_DOMAIN",
+    "MAGI_FIREBASE_PROJECT_ID",
+    "MAGI_FIREBASE_SERVICE_ACCOUNT_JSON",
+    "GOOGLE_APPLICATION_CREDENTIALS",
+    "MAGI_DATA_DIR",
+    "MAGI_MAX_VIDEO_BYTES",
+    "MAGI_MEDIA_RETENTION_SECONDS",
+    "MAGI_LLM_DIAGNOSTICS_DIR",
+    "MAGI_LLM_LOG_BODIES",
+    "MAGI_RUN_DIAGNOSTICS",
+    "MAGI_GRPC_PORT",
+    "MAGI_WEB_PORT",
+    "MAGI_WEB_PREVIEW_PORT",
+    "MAGI_WEB_ROOT",
+    "MAGI_MOBILE_PORT",
+    "HOME",
+    "LOCALAPPDATA",
+    "USERPROFILE",
+    "XDG_DATA_HOME",
+    "PORT"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "@magi/web#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/LICENSE",
+        "$TURBO_ROOT$/THIRD_PARTY_NOTICES.md",
+        "$TURBO_ROOT$/licenses/**"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "interruptible": true
+    },
+    "@magi/web#dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "interruptible": false
+    },
+    "@magi/mobile#dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "interactive": true,
+      "interruptible": false
+    },
+    "@magi/llm#dev": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true
+    },
+    "@magi/chat#dev": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true
+    },
+    "@magi/storage#dev": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true
+    },
+    "@magi/api#dev": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "env": ["MAGI_TEST_POSTGRES_URL"],
+      "outputs": []
+    },
+    "@magi/cloud#test": {
+      "dependsOn": ["^build"],
+      "env": ["MAGI_TEST_POSTGRES_URL"],
+      "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/mobile/src/cloud-auth.ts"]
+    },
+    "@magi/api#test": {
+      "dependsOn": ["^build"],
+      "env": ["MAGI_TEST_POSTGRES_URL"],
+      "outputs": [],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/mobile/src/mobile-api.ts",
+        "$TURBO_ROOT$/apps/mobile/src/server-connection.ts",
+        "$TURBO_ROOT$/apps/mobile/src/chat-workspace.ts",
+        "$TURBO_ROOT$/apps/mobile/src/navigation-items.ts",
+        "$TURBO_ROOT$/apps/mobile/src/conversation-view.ts",
+        "$TURBO_ROOT$/apps/mobile/src/cloud-auth.ts"
+      ]
+    },
+    "@magi/cloud#typecheck": {
+      "dependsOn": ["^build", "^typecheck"],
+      "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/mobile/src/cloud-auth.ts"]
+    },
+    "@magi/api#typecheck": {
+      "dependsOn": ["^build", "^typecheck"],
+      "outputs": [],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/mobile/src/mobile-api.ts",
+        "$TURBO_ROOT$/apps/mobile/src/server-connection.ts",
+        "$TURBO_ROOT$/apps/mobile/src/chat-workspace.ts",
+        "$TURBO_ROOT$/apps/mobile/src/navigation-items.ts",
+        "$TURBO_ROOT$/apps/mobile/src/conversation-view.ts",
+        "$TURBO_ROOT$/apps/mobile/src/cloud-auth.ts"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": ["^build", "^typecheck"],
+      "outputs": []
+    }
+  }
+}

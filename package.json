@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "magi.chat",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "repository": "github:colus001/magi",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=24.15.0",
+    "pnpm": ">=10.33.4"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "start": "pnpm build && pnpm start:built",
+    "start:built": "pnpm --filter @magi/local start",
+    "start:cloud": "pnpm build && pnpm --filter @magi/cloud start",
+    "check": "turbo run lint typecheck test build",
+    "dev": "node scripts/dev-help.mjs",
+    "dev:local": "turbo watch dev --filter @magi/local --filter @magi/web",
+    "dev:server": "turbo watch dev --filter @magi/local",
+    "dev:cloud": "turbo watch dev --filter @magi/cloud",
+    "dev:desktop": "turbo watch dev --filter @magi/desktop --filter @magi/web",
+    "dev:web": "turbo watch dev --filter @magi/web",
+    "dev:mobile": "turbo watch dev --filter @magi/local --filter @magi/web --filter @magi/mobile",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "turbo run lint",
+    "package:desktop": "pnpm build && pnpm --filter @magi/desktop package:mac",
+    "test": "turbo run test",
+    "test:e2e": "pnpm build && pnpm --filter @magi/local e2e",
+    "test:startup": "pnpm build && pnpm --filter @magi/local exec tsx e2e/startup.ts",
+    "test:install": "pnpm --filter @magi/local exec tsx e2e/clean-install.ts",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "prettier": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
+  },
+  "prettier": {
+    "printWidth": 120,
+    "semi": false
+  }
+}

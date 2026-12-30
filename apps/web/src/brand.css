@@ -1,0 +1,137 @@
+:root {
+  --brand-weight: 550;
+  --brand-tracking: -0.065em;
+  --brand-case: none;
+}
+.brand-symbol {
+  display: block;
+  width: 100%;
+  height: 100%;
+  flex: none;
+}
+.brand-symbol > g {
+  display: none;
+}
+html[data-symbol="precision"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-precision,
+.brand-symbol[data-magi-brand="precision"] > .brand-glyph-precision {
+  display: inline;
+}
+html[data-symbol="monochrome"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-monochrome,
+.brand-symbol[data-magi-brand="monochrome"] > .brand-glyph-monochrome {
+  display: inline;
+}
+html[data-symbol="soft"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-soft,
+.brand-symbol[data-magi-brand="soft"] > .brand-glyph-soft {
+  display: inline;
+}
+html[data-symbol="orbit"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-orbit,
+.brand-symbol[data-magi-brand="orbit"] > .brand-glyph-orbit {
+  display: inline;
+}
+html[data-symbol="loop"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-loop,
+.brand-symbol[data-magi-brand="loop"] > .brand-glyph-loop {
+  display: inline;
+}
+html[data-symbol="echo"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-echo,
+.brand-symbol[data-magi-brand="echo"] > .brand-glyph-echo {
+  display: inline;
+}
+html[data-symbol="triad"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-triad,
+.brand-symbol[data-magi-brand="triad"] > .brand-glyph-triad {
+  display: inline;
+}
+html[data-symbol="converge"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-converge,
+.brand-symbol[data-magi-brand="converge"] > .brand-glyph-converge {
+  display: inline;
+}
+html[data-symbol="trialog"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-trialog,
+.brand-symbol[data-magi-brand="trialog"] > .brand-glyph-trialog {
+  display: inline;
+}
+html[data-symbol="forum"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-forum,
+.brand-symbol[data-magi-brand="forum"] > .brand-glyph-forum {
+  display: inline;
+}
+html[data-symbol="chord"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-chord,
+.brand-symbol[data-magi-brand="chord"] > .brand-glyph-chord {
+  display: inline;
+}
+html[data-symbol="m-cut"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-m-cut,
+.brand-symbol[data-magi-brand="m-cut"] > .brand-glyph-m-cut {
+  display: inline;
+}
+html[data-symbol="m-join"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-m-join,
+.brand-symbol[data-magi-brand="m-join"] > .brand-glyph-m-join {
+  display: inline;
+}
+html:not([data-symbol]) .brand-symbol:not([data-magi-brand]) > .brand-glyph-m-counter,
+html[data-symbol="m-counter"] .brand-symbol:not([data-magi-brand]) > .brand-glyph-m-counter,
+.brand-symbol[data-magi-brand="m-counter"] > .brand-glyph-m-counter {
+  display: inline;
+}
+html[data-wordmark],
+[data-magi-wordmark] {
+  --brand-case: none;
+}
+html[data-wordmark="precision"],
+[data-magi-wordmark="precision"] {
+  --brand-weight: 550;
+  --brand-tracking: -0.065em;
+}
+html[data-wordmark="monochrome"],
+[data-magi-wordmark="monochrome"] {
+  --brand-weight: 800;
+  --brand-tracking: -0.075em;
+}
+html[data-wordmark="soft"],
+[data-magi-wordmark="soft"] {
+  --brand-weight: 600;
+  --brand-tracking: -0.055em;
+}
+html[data-wordmark="air"],
+[data-magi-wordmark="air"] {
+  --brand-weight: 350;
+  --brand-tracking: -0.025em;
+}
+html[data-wordmark="wide"],
+[data-magi-wordmark="wide"] {
+  --brand-weight: 550;
+  --brand-tracking: 0.04em;
+}
+html[data-wordmark="caps"],
+[data-magi-wordmark="caps"] {
+  --brand-weight: 700;
+  --brand-tracking: 0.08em;
+  --brand-case: uppercase;
+}
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+  color: inherit;
+}
+.brand-lockup > .brand-symbol {
+  width: 28px;
+  height: 28px;
+}
+.brand-name {
+  font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: var(--brand-weight);
+  letter-spacing: var(--brand-tracking);
+  line-height: 1;
+  font-style: normal;
+  text-transform: var(--brand-case);
+}
+.wordmark .brand-lockup,
+.auth-wordmark .brand-lockup {
+  color: var(--ink);
+}
+.empty-mark.brand-empty {
+  color: var(--ink);
+  background: transparent;
+  border-radius: 0;
+  transform: none;
+  box-shadow: none;
+}

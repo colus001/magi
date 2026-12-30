@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@magi/llm",
+  "license": "AGPL-3.0-only",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./route": {
+      "types": "./dist/route/index.d.ts",
+      "import": "./dist/route/index.js"
+    },
+    "./protocols": {
+      "types": "./dist/protocols/index.d.ts",
+      "import": "./dist/protocols/index.js"
+    },
+    "./protocols/openai-chat": {
+      "types": "./dist/protocols/openai-chat.d.ts",
+      "import": "./dist/protocols/openai-chat.js"
+    },
+    "./protocols/openai-compatible-chat": {
+      "types": "./dist/protocols/openai-compatible-chat.d.ts",
+      "import": "./dist/protocols/openai-compatible-chat.js"
+    },
+    "./protocols/openai-responses": {
+      "types": "./dist/protocols/openai-responses.d.ts",
+      "import": "./dist/protocols/openai-responses.js"
+    },
+    "./protocols/anthropic-messages": {
+      "types": "./dist/protocols/anthropic-messages.d.ts",
+      "import": "./dist/protocols/anthropic-messages.js"
+    },
+    "./protocols/gemini": {
+      "types": "./dist/protocols/gemini.d.ts",
+      "import": "./dist/protocols/gemini.js"
+    },
+    "./providers": {
+      "types": "./dist/providers/index.d.ts",
+      "import": "./dist/providers/index.js"
+    },
+    "./providers/openai": {
+      "types": "./dist/providers/openai.d.ts",
+      "import": "./dist/providers/openai.js"
+    },
+    "./providers/anthropic": {
+      "types": "./dist/providers/anthropic.d.ts",
+      "import": "./dist/providers/anthropic.js"
+    },
+    "./providers/google": {
+      "types": "./dist/providers/google.d.ts",
+      "import": "./dist/providers/google.js"
+    },
+    "./providers/azure": {
+      "types": "./dist/providers/azure.d.ts",
+      "import": "./dist/providers/azure.js"
+    },
+    "./providers/cloudflare": {
+      "types": "./dist/providers/cloudflare.d.ts",
+      "import": "./dist/providers/cloudflare.js"
+    },
+    "./providers/openai-compatible": {
+      "types": "./dist/providers/openai-compatible.d.ts",
+      "import": "./dist/providers/openai-compatible.js"
+    },
+    "./providers/openai-compatible-profile": {
+      "types": "./dist/providers/openai-compatible-profile.d.ts",
+      "import": "./dist/providers/openai-compatible-profile.js"
+    },
+    "./providers/openrouter": {
+      "types": "./dist/providers/openrouter.d.ts",
+      "import": "./dist/providers/openrouter.js"
+    },
+    "./providers/xai": {
+      "types": "./dist/providers/xai.d.ts",
+      "import": "./dist/providers/xai.js"
+    },
+    "./providers/openai-options": {
+      "types": "./dist/providers/openai-options.d.ts",
+      "import": "./dist/providers/openai-options.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "build:types": "tsc -p tsconfig.build.json",
+    "dev": "tsup --watch src",
+    "lint": "oxlint . --ignore-pattern '**/node_modules/**' --ignore-pattern '**/dist/**'",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@magi/client",
+  "license": "AGPL-3.0-only",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./provider-settings": {
+      "types": "./dist/provider-settings.d.ts",
+      "import": "./dist/provider-settings.js"
+    },
+    "./conversation-state": {
+      "types": "./dist/conversation-state.d.ts",
+      "import": "./dist/conversation-state.js"
+    },
+    "./model-options": {
+      "types": "./dist/model-options.d.ts",
+      "import": "./dist/model-options.js"
+    },
+    "./pause-copy": {
+      "types": "./dist/pause-copy.d.ts",
+      "import": "./dist/pause-copy.js"
+    },
+    "./session-state": {
+      "types": "./dist/session-state.d.ts",
+      "import": "./dist/session-state.js"
+    },
+    "./stream": {
+      "types": "./dist/stream.d.ts",
+      "import": "./dist/stream.js"
+    },
+    "./conversation-api": {
+      "types": "./dist/conversation-api.d.ts",
+      "import": "./dist/conversation-api.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/conversation-state.ts src/model-options.ts src/provider-settings.ts src/pause-copy.ts src/session-state.ts src/stream.ts src/conversation-api.ts --format esm --dts --clean",
+    "dev": "pnpm build --watch",
+    "lint": "oxlint . --ignore-pattern '**/node_modules/**' --ignore-pattern '**/dist/**'",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@magi/chat": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
