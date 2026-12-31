@@ -7,6 +7,10 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./server-presets": {
+      "types": "./dist/server-presets.d.ts",
+      "import": "./dist/server-presets.js"
+    },
     "./provider-settings": {
       "types": "./dist/provider-settings.d.ts",
       "import": "./dist/provider-settings.js"
@@ -37,7 +41,7 @@
     }
   },
   "scripts": {
-    "build": "tsup src/conversation-state.ts src/model-options.ts src/provider-settings.ts src/pause-copy.ts src/session-state.ts src/stream.ts src/conversation-api.ts --format esm --dts --clean",
+    "build": "tsup src/conversation-state.ts src/model-options.ts src/provider-settings.ts src/pause-copy.ts src/session-state.ts src/stream.ts src/conversation-api.ts src/server-presets.ts --format esm --dts --clean",
     "dev": "pnpm build --watch",
     "lint": "oxlint . --ignore-pattern '**/node_modules/**' --ignore-pattern '**/dist/**'",
     "typecheck": "tsc --noEmit",

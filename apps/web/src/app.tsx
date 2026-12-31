@@ -47,6 +47,7 @@ import {
   type ChatSettings,
   MAX_SYSTEM_PROMPT_BYTES,
 } from "@magi/chat/contracts"
+import { previousCloudOrigin, publicCloudOrigin } from "@magi/client/server-presets"
 import { ConversationFiles } from "./conversation-files"
 import { requireMagiServer } from "./magi-client"
 import { magiFollowUpDraft } from "./magi-follow-up"
@@ -6466,7 +6467,7 @@ function ServerSettingsPanel({
   readonly server: ServerIdentity
   readonly servers: ReadonlyArray<ServerIdentity>
 }) {
-  const [address, setAddress] = useState("")
+  const [address, setAddress] = useState(server.origin === previousCloudOrigin ? publicCloudOrigin : "")
   const { t } = useI18n()
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)

@@ -200,6 +200,11 @@ export const messages = {
     "将对话保存在您的私人账户中，随时随地继续。",
   ],
   "Continue with Magi Cloud": ["Magi Cloud로 계속", "Magi Cloudで続ける", "使用 Magi Cloud 继续"],
+  "Magi Cloud has moved. Sign in again at {{origin}}.": [
+    "Magi Cloud 주소가 변경됐습니다. {{origin}}에서 다시 로그인하세요.",
+    "Magi Cloud のアドレスが変わりました。{{origin}} で再度ログインしてください。",
+    "Magi Cloud 地址已变更。请在 {{origin}} 重新登录。",
+  ],
   "Use another server": ["다른 서버 사용", "別のサーバーを使う", "使用其他服务器"],
   Language: ["언어", "言語", "语言"],
   "Follow system": ["시스템 설정 따르기", "システム設定に従う", "跟随系统"],

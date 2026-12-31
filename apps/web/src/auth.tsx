@@ -16,6 +16,7 @@ import type { FirebaseSession } from "./firebase-client"
 import { createAuthDiagnostics, type AuthDiagnostics } from "./auth-diagnostics"
 import { loadServerSelection, normalizeServerOrigin, persistServerSelection, upsertServer } from "./server-selection"
 import { useI18n } from "@magi/i18n/react"
+import { previousCloudOrigin, publicCloudOrigin } from "@magi/client/server-presets"
 
 type AuthState =
   | { readonly status: "loading" }
@@ -55,6 +56,7 @@ export function AuthenticatedApp() {
 }
 
 function SelectedServerApp() {
+  const { t } = useI18n()
   const [selection, setSelection] = useState(initialSelection)
   const [state, setState] = useState<AuthState>({ status: "loading" })
   const [retryVersion, setRetryVersion] = useState(0)
@@ -240,28 +242,35 @@ function SelectedServerApp() {
       <AuthShell
         status={state.message}
         action={
-          <div className="auth-actions">
-            <Button onClick={() => setRetryVersion((current) => current + 1)}>Retry</Button>
-            {sessionsRef.current.get(selection.selectedOrigin) ? (
-              <Button
-                variant="outline"
-                onClick={async () => {
-                  const session = sessionsRef.current.get(selection.selectedOrigin)
-                  if (!session) return
-                  try {
-                    await signOutCloudAccount(selection.selectedOrigin, window.location.origin, session.signOut)
-                    sessionsRef.current.delete(selection.selectedOrigin)
-                    setRetryVersion((current) => current + 1)
-                  } catch (reason) {
-                    setState({ status: "error", message: errorMessage(reason) })
-                  }
-                }}
-              >
-                Sign out
-              </Button>
-            ) : null}
-            {switcher}
-          </div>
+          <>
+            {selection.selectedOrigin === previousCloudOrigin && (
+              <p className="auth-move">
+                {t("Magi Cloud has moved. Sign in again at {{origin}}.", { origin: publicCloudOrigin })}
+              </p>
+            )}
+            <div className="auth-actions">
+              <Button onClick={() => setRetryVersion((current) => current + 1)}>Retry</Button>
+              {sessionsRef.current.get(selection.selectedOrigin) ? (
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    const session = sessionsRef.current.get(selection.selectedOrigin)
+                    if (!session) return
+                    try {
+                      await signOutCloudAccount(selection.selectedOrigin, window.location.origin, session.signOut)
+                      sessionsRef.current.delete(selection.selectedOrigin)
+                      setRetryVersion((current) => current + 1)
+                    } catch (reason) {
+                      setState({ status: "error", message: errorMessage(reason) })
+                    }
+                  }}
+                >
+                  Sign out
+                </Button>
+              ) : null}
+              {switcher}
+            </div>
+          </>
         }
       />
     )

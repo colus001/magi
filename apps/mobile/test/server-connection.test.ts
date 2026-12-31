@@ -3,7 +3,7 @@ import { createEntityId } from "@magi/chat/contracts"
 import type { CloudAuthPlatform, CloudSession } from "../src/cloud-auth"
 import { createMobileApi } from "../src/mobile-api"
 import { connectServer, normalizeServerOrigin } from "../src/server-connection"
-import { publicCloudOrigin } from "../src/server-presets"
+import { publicCloudOrigin } from "@magi/client/server-presets"
 
 const configuration = (origin: string, mode: "local" | "cloud") => ({
   mode,
@@ -15,7 +15,7 @@ const noCloudSession = () => {
 
 describe("native server connection", () => {
   test("explicit public Cloud connection follows discovery and preserves cancelled sign-in", async () => {
-    expect(publicCloudOrigin).toBe("https://magi.bvlt.run")
+    expect(publicCloudOrigin).toBe("https://cloud.magi.bvlt.run")
     const calls: string[] = []
     const session: CloudSession = {
       origin: publicCloudOrigin,
