@@ -6,6 +6,7 @@
   choices, add a custom answer and submit the whole set together.
 - Add short option labels and descriptions while keeping pending questions
   answerable from previous clients.
+- Update transitive build dependencies `ws` and `js-yaml` for security fixes.
 
 ## 0.1.0 — first public preview
 
