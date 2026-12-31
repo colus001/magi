@@ -300,20 +300,27 @@ seven files and `SHA256SUMS` together. Pull requests to `develop` changing the
 workflow, desktop manifest or package smoke test run the builds without publishing.
 An ordinary branch push does not publish a desktop release.
 
-For signed releases, configure GitHub Actions secrets (base64 values must be
-single-line encodings of the original binary files):
+Create a GitHub Actions environment named `macos-release`. In its deployment
+rules, select tags matching `desktop-v*` only. Restrict who can create these
+tags: anyone who can run arbitrary workflows on an allowed tag can access the
+signing secrets. Store the following as **environment secrets**. Encode binary
+files as single-line base64. Keep the original keys outside the checkout.
 
-- macOS: `MAC_CERTIFICATE_BASE64` (Developer ID Application `.p12`),
-  `MAC_CERTIFICATE_PASSWORD`, `APPLE_API_KEY_BASE64` (App Store Connect `.p8`),
-  `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`. The job verifies the code signature,
-  notarization ticket and Gatekeeper assessment.
-- Windows: `WIN_CERTIFICATE_BASE64` (Authenticode `.pfx`) and
-  `WIN_CERTIFICATE_PASSWORD`. The job verifies both the app and installer.
+- `MAC_CERTIFICATE_BASE64`: Developer ID Application certificate and private key
+  exported as a password-protected `.p12`.
+- `MAC_CERTIFICATE_PASSWORD`: password for the `.p12`.
+- `APPLE_API_KEY_BASE64`: App Store Connect team API key (`.p8`).
+- `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`: key ID and issuer ID for that key.
 
-Without credentials, releases are marked as pre-releases and use an ad hoc macOS signature without
-notarization and an unsigned Windows installer. Check the release notes before
-installing; Gatekeeper or SmartScreen may block these builds. Signing or
-verification errors with configured credentials stop the release.
+Tagged Mac builds require all five secrets. Each runner signs and notarizes
+the app before packaging, then signs and notarizes the DMG. Stapled tickets and
+Gatekeeper assessments must pass before publication. PR builds use ad hoc
+signatures without the release environment.
+
+Windows signing uses optional repository secrets `WIN_CERTIFICATE_BASE64`
+(Authenticode `.pfx`) and `WIN_CERTIFICATE_PASSWORD`. The job verifies both
+the app and installer when configured. An unsigned Windows build marks the
+release as a pre-release. Check the release notes for each version's signing status.
 
 ## Server Selection And PWA
 
