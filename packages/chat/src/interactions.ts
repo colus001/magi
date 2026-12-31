@@ -1,7 +1,7 @@
 import type { ToolDefinition } from "@magi/llm"
 import {
   isSuggestions,
-  questionOption,
+  questionOptions,
   type JsonValue,
   type ResumeRunRequest,
   type RunRecord,
@@ -101,10 +101,13 @@ export function resumedCheckpoint(run: RunRecord, input: ResumeRunRequest) {
           response.answers.length === 1 && response.answers[0]?.length === 1 && response.answers[0][0] === decision,
       )) ||
     pending.questions.length !== response.answers.length ||
-    pending.questions.some(({ multiple, options }, index) => {
+    pending.questions.some((question, index) => {
       const answer = response.answers[index]
-      const labels = options.map((item) => questionOption(item).label)
-      return answer && ((!multiple && answer.length > 1) || answer.filter((item) => !labels.includes(item)).length > 1)
+      const labels = questionOptions(question).map(({ label }) => label)
+      return (
+        answer &&
+        ((!question.multiple && answer.length > 1) || answer.filter((item) => !labels.includes(item)).length > 1)
+      )
     })
   )
     throw new QuestionResponseError("Answer the current questions before continuing")

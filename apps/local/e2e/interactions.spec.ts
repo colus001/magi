@@ -141,6 +141,7 @@ test("questions survive reload and optional suggestions start a fresh prompt", a
   await expect(questions.getByText("What interests you?")).toHaveCount(0)
   await expect(questions.getByRole("textbox")).toHaveCount(0)
   const city = questions.getByRole("radio", { name: /Busan.*Recommended/ })
+  await expect(city).toContainText("Explore the coast and seafood markets.")
   await city.click()
   await questions.getByRole("button", { name: "Collapse question" }).click()
   await expect(city).toBeHidden()

@@ -987,7 +987,8 @@ The web, Desktop and native clients offer single or multiple selection, a recomm
 free text and explicit delegation. The composer shows one question at a time, with a short
 header, labeled options and descriptions. Navigation preserves drafts; only an explicit
 final submission sends all answers together. Selected options return their labels; older
-string options remain valid. Delegation is a null answer and grants no authorization.
+string options remain valid. Checkpoints keep string labels and optional parallel
+descriptions so older clients can still answer. Delegation is a null answer and grants no authorization.
 Resume binds the answers to the saved call ID and checkpoint revision with an idempotency key.
 The runner settles the recorded answers as a tool result before requesting another turn.
 Closing the client leaves a question pending. Cancellation releases the branch and excludes

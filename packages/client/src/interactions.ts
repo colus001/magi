@@ -1,7 +1,7 @@
 import {
   isQuestionInput,
   isSuggestions,
-  questionOption,
+  questionOptions,
   type ChatQuestion,
   type QuestionAnswers,
   type RunRecord,
@@ -83,7 +83,7 @@ export function questionStep(questions: readonly ChatQuestion[], drafts: readonl
     question,
     draft,
     progress,
-    options: question.options.map(questionOption),
+    options: questionOptions(question),
     next: last ? missing : index + 1,
     submit: last && (missing === -1 || missing === index),
     answers: questionAnswers(drafts),

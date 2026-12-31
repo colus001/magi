@@ -161,11 +161,23 @@ describe("conversation runner", () => {
       "search_conversations",
       "memory",
     ])
-    expect(paused).toMatchObject({ status: "paused", pauseReason: "question", checkpoint: { question: { questions } } })
+    const savedQuestions = [
+      questions[0],
+      {
+        ...questions[1],
+        options: ["Music", "Food"],
+        optionDescriptions: ["See live performances.", "Visit local restaurants."],
+      },
+    ]
+    expect(paused).toMatchObject({
+      status: "paused",
+      pauseReason: "question",
+      checkpoint: { question: { questions: savedQuestions } },
+    })
     store.close()
     store = new SqliteConversationStore(path)
     expect(store.interruptRunningRuns()).toEqual([])
-    expect(store.getRun(input.runId)?.checkpoint?.question?.questions).toEqual(questions)
+    expect(store.getRun(input.runId)?.checkpoint?.question?.questions).toEqual(savedQuestions)
     expect(() => store.admitPrompt("local", prompt(conversation.id, branch.id))).toThrow()
     const resume = {
       runId: input.runId,

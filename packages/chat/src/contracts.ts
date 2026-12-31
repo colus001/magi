@@ -825,15 +825,17 @@ export interface ChatQuestion {
   readonly header?: string
   readonly text: string
   readonly options: readonly (string | QuestionOption)[]
+  readonly optionDescriptions?: readonly string[]
   readonly multiple: boolean
   readonly recommended: number
 }
 
 export type QuestionAnswers = readonly (readonly string[] | null)[]
 
-// Older checkpoints and approval requests store just the label.
-export const questionOption = (option: string | QuestionOption): QuestionOption =>
-  typeof option === "string" ? { label: option, description: "" } : option
+export const questionOptions = (question: ChatQuestion): readonly QuestionOption[] =>
+  question.options.map((option, index) =>
+    typeof option === "string" ? { label: option, description: question.optionDescriptions?.[index] ?? "" } : option,
+  )
 
 const choiceText = (value: unknown, limit: number): value is string =>
   typeof value === "string" && !!value.trim() && value.length <= limit
@@ -848,10 +850,18 @@ const choices = (value: unknown, min: number, max: number): value is string[] =>
 export const isSuggestions = (value: unknown): value is readonly string[] =>
   choices(value, 1, 3) && value.every((item) => !item.trim().startsWith("/"))
 
-function questionOptions(value: unknown): value is ChatQuestion["options"] {
+function validOptions(value: unknown, descriptions: unknown): value is ChatQuestion["options"] {
   if (!Array.isArray(value) || value.length < 2 || value.length > 6) return false
-  if (typeof value[0] === "string") return choices(value, 2, 6)
+  if (typeof value[0] === "string")
+    return (
+      choices(value, 2, 6) &&
+      (descriptions === undefined ||
+        (Array.isArray(descriptions) &&
+          descriptions.length === value.length &&
+          descriptions.every((item) => choiceText(item, 240))))
+    )
   return (
+    descriptions === undefined &&
     value.every((option) => isRecord(option) && choiceText(option.description, 240)) &&
     choices(
       value.map((option) => option.label),
@@ -871,7 +881,7 @@ export const isQuestionInput = (value: unknown): value is { questions: readonly 
       isRecord(question) &&
       (question.header === undefined || choiceText(question.header, 30)) &&
       choiceText(question.text, 500) &&
-      questionOptions(question.options) &&
+      validOptions(question.options, question.optionDescriptions) &&
       typeof question.multiple === "boolean" &&
       typeof question.recommended === "number" &&
       Number.isInteger(question.recommended) &&
