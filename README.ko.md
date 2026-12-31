@@ -21,6 +21,15 @@ pnpm start
 
 <http://127.0.0.1:4121>을 열고 **설정 → 제공업체**에서 모델 계정을 연결하세요. API 사용료는 제공업체 정책에 따릅니다.
 
+## 개인 서버 설치
+
+최신 Docker와 Compose가 있으면 저장소 루트에서 `docker compose up -d --wait`를 실행하고
+<http://127.0.0.1:4121>을 여세요. 데스크톱이 이 포트를 쓰고 있다면 먼저 종료하거나 `.env`에서
+`MAGI_API_PORT`를 바꾸세요. Docker는 별도 볼륨을 사용합니다. 개인 서버에는 로그인이 없으므로
+인터넷에 직접 공개하지 마세요.
+
+[직접 호스팅 안내](apps/site/docs/ko.md#직접-호스팅) · [AI 에이전트용 요청문](apps/site/docs/ko.md#ai-에이전트로-설치하기) · [백업과 복구](docs/self-hosting.md#backup-and-recovery)
+
 ## 소개 홈페이지
 
 `pnpm dev:site`를 실행하면 `http://127.0.0.1:3439`에서 독립적인 소개 페이지를 볼 수 있습니다.

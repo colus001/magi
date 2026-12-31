@@ -170,6 +170,7 @@
   opacity: 0.6;
 }
 .guide-content {
+  overflow-wrap: anywhere;
   font-size: 16px;
   line-height: 1.8;
   color: var(--body);
@@ -294,6 +295,42 @@
   font-size: 12px;
   background-color: var(--soft);
   border-radius: 8px;
+}
+.guide-prompt {
+  padding: 14px 18px 18px;
+  background: var(--tint);
+  border-color: transparent;
+}
+.guide-prompt > div {
+  position: static;
+  justify-content: flex-end;
+  max-width: none;
+  background: none;
+  margin-bottom: 10px;
+}
+.prompt-copy {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 7px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 540;
+  color: var(--accent);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.prompt-copy:hover {
+  border-color: var(--accent);
+}
+.guide-prompt pre {
+  padding: 0;
+  white-space: pre-wrap;
+}
+.guide-prompt pre,
+.guide-prompt code {
+  font: inherit;
 }
 .guide-edit {
   color: var(--muted);

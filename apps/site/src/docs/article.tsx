@@ -6,8 +6,9 @@ import type { Locale } from "@magi/i18n"
 import { guidePath, topics } from "./paths"
 import type { Chapter } from "./guide"
 
-function CodeBlock({ code, text }: { code: string; text: Copy }) {
+function CodeBlock({ code, text, prompt }: { code: string; text: Copy; prompt: boolean }) {
   const [status, setStatus] = useState("")
+  const label = prompt ? text.promptCopy : text.codeCopy
   async function copy() {
     try {
       await navigator.clipboard.writeText(code)
@@ -17,17 +18,18 @@ function CodeBlock({ code, text }: { code: string; text: Copy }) {
     }
   }
   return (
-    <div className="guide-code">
+    <div className={prompt ? "guide-code guide-prompt" : "guide-code"}>
       <div>
         <span aria-live="polite">{status}</span>
         <button
-          className="icon"
-          aria-label={text.codeCopy}
-          title={text.codeCopy}
+          className={prompt ? "prompt-copy" : "icon"}
+          aria-label={label}
+          title={label}
           onClick={copy}
           onBlur={() => setStatus("")}
         >
           {status === text.copied ? <Check size={16} /> : <CopyIcon size={16} />}
+          {prompt && label}
         </button>
       </div>
       <pre tabIndex={0}>
@@ -60,7 +62,7 @@ export function Article({
       case "inlineCode":
         return <code key={key}>{node.value}</code>
       case "code":
-        return <CodeBlock key={key} code={node.value} text={text} />
+        return <CodeBlock key={key} code={node.value} text={text} prompt={node.lang === "prompt"} />
       case "list":
         return node.ordered ? <ol key={key}>{children}</ol> : <ul key={key}>{children}</ul>
       case "listItem":

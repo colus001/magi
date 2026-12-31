@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { renderToString } from "react-dom/server"
 import { expect, test } from "vitest"
 import { locales, type Locale } from "@magi/i18n"
+import { copy } from "@magi/i18n/site"
 import { Docs } from "./docs"
 import { webApp } from "../release"
 import { parseGuide, searchGuide } from "./guide"
@@ -36,6 +37,21 @@ test.each(locales)("renders all %s topics at their own static paths", (locale) =
       expect(existsSync(`public/${new URL(src, url).pathname.slice("/magi/".length)}`)).toBe(true)
     }
   }
+})
+
+test.each(locales)("keeps %s setup commands in sync and agent prompts separately copyable", (locale) => {
+  const chapters = load(locale)
+  const commands = (guide: typeof chapters) =>
+    guide
+      .find(({ topic }) => topic === "self-hosting")!
+      .sections.flatMap(({ body }) => body.flatMap((node) => (node.type === "code" ? [node.value] : [])))
+  expect(commands(chapters)).toEqual(commands(english))
+  const setup = renderToString(<Docs locale={locale} chapters={chapters} topic="self-hosting" />)
+  const link = siteRoot(locale, "self-hosting") + guidePath(locale, "agent-setup")
+  expect(setup.split("<article")[1].split("</article>")[0]).toContain(`href="${link}"`)
+  const prompts = renderToString(<Docs locale={locale} chapters={chapters} topic="agent-setup" />)
+  expect(prompts.split(`aria-label="${copy(locale).promptCopy}"`)).toHaveLength(5)
+  expect(searchGuide(chapters, "docker compose up").some(({ topic }) => topic === "agent-setup")).toBe(true)
 })
 
 test("search covers headings, section text and code within the selected language", () => {

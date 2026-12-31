@@ -178,41 +178,164 @@
 
 # 自行托管
 
-单机使用可以先运行本地服务器。需要分离多个用户的账号时，部署采用 Firebase 身份验证和 PostgreSQL 的云端应用。
+个人使用可以从 Docker 开始。想在手机上打开同一段对话，可以加上 Tailscale。需要按用户隔离对话和凭据时，请选择云端部署。
+
+## 选择合适的方式
+
+想把安装交给助手，可以复制一条 [AI 智能体提示词](#agent-setup)。手动安装时，请从以下三种方式中选择一种：
+
+- **个人版 Docker**：需要 Git 和 Docker Compose。SQLite 和文件保存在专用卷中。
+- **本地运行**：使用 Node.js 和 pnpm，可以直接打开桌面版的数据。
+- **云端**：需要持续运行的服务器、域名和 Firebase，服务器和存储可能产生费用。
+
+> 能访问个人服务器的人都能使用其中的对话和提供商连接。请勿直接向公网开放。各种方式的模型使用费均另计。
+
+首次下载源码后，在 `magi` 目录下执行后续命令。
+
+```sh
+git clone https://github.com/colus001/magi.git
+cd magi
+```
+
+## 启动个人版 Docker
+
+使用 Docker Engine 28 或以上版本和最新版 Compose。确认当前目录有 `compose.yaml`，且端口 4121 空闲。首次从源码构建可能需要几分钟。
+
+```sh
+docker compose version
+docker compose up -d --wait
+docker compose ps
+curl --fail http://127.0.0.1:4121/api/health
+```
+
+当 `personal` 显示 `healthy` 且收到 `{"status":"ok"}` 时，打开 `http://127.0.0.1:4121`。亲自输入密钥或使用支持的设备登录方式[连接提供商](#providers)。无需 Firebase 或 PostgreSQL。
+
+对话、附件和凭据文件默认保存在 `magi-personal_data`。通过[归档](#chat)迁移桌面版对话。使用 `docker compose stop` 停止，`docker compose start` 重新启动。`down -v` 会删除数据。
 
 ## 本地运行
 
 准备 Node.js 24.15.0 和 pnpm 10.33.4。若桌面版使用同一数据目录，请先退出。
 
 ```sh
-git clone https://github.com/colus001/magi.git
-cd magi
 pnpm install --frozen-lockfile
 pnpm start
 ```
 
-打开 `http://127.0.0.1:4121`。本地 API 没有账号认证，请勿直接向公网开放。
+打开 `http://127.0.0.1:4121`。如需更改[默认存储目录](#privacy)，请在启动前设置 `MAGI_DATA_DIR`。
+
+## 使用 Tailscale 连接手机
+
+以个人版 Docker 为例，将两台设备加入同一个 Tailscale 网络，先把访问权限限制在自己的设备上。将示例地址替换为电脑实际的 Tailscale HTTPS 地址。
+
+```sh
+MAGI_LOCAL_ORIGIN=https://your-host.your-tailnet.ts.net docker compose up -d --wait
+tailscale serve --bg http://127.0.0.1:4121
+tailscale serve status
+```
+
+确认显示的地址与设置一致，然后在手机浏览器中打开。把 `MAGI_LOCAL_ORIGIN` 写入仓库根目录的 `.env`，方便下次启动。保持电脑开机。请勿使用对公网开放的 Funnel。
 
 ## 准备云服务器
 
-需要 Docker Compose 和 HTTPS 域名。在 Firebase 注册网页应用，启用登录方式并授权域名。将管理员服务账号 JSON 保存在代码仓库外的私有位置。
+1. 将域名解析到服务器，替换示例中的 `chat.example.com`。
+2. 在 Firebase **项目设置 → 常规** 中注册网页应用。在 **Authentication → 登录方式** 中启用 Google 或电子邮件和密码，在**设置 → 已获授权的网域**中添加主机名。
+3. 从**项目设置 → 服务账号**下载管理员 JSON。保存在仓库外的私有位置，并确保容器用户（UID 1000）可读。
+4. 仅在首次安装时创建配置文件。
 
 ```sh
-cp deploy/cloud.env.example deploy/cloud.env
-chmod 600 deploy/cloud.env
+test -e deploy/cloud.env || (umask 077 && cp deploy/cloud.env.example deploy/cloud.env)
 ```
 
-替换 `deploy/cloud.env` 中的全部示例值。将 `MAGI_CLOUD_ORIGIN` 设为准确的 HTTPS 源地址，将 `MAGI_FIREBASE_CREDENTIALS_PATH` 设为 JSON 路径。填写 Firebase 网页配置和随机数据库密码。为 `MAGI_CLOUD_CREDENTIAL_KEY` 单独生成 32 字节随机数并用 Base64 编码。保持该密钥不变并单独备份。
+请亲自在 `deploy/cloud.env` 中填写以下必填项。每条随机生成命令只需在私有终端中运行一次。
+
+- `MAGI_CLOUD_ORIGIN`：不含路径的实际 HTTPS 源地址。
+- `MAGI_FIREBASE_API_KEY`、`MAGI_FIREBASE_AUTH_DOMAIN`、`MAGI_FIREBASE_PROJECT_ID`、`MAGI_FIREBASE_APP_ID`：依次填写网页应用配置的 `apiKey`、`authDomain`、`projectId` 和 `appId`。
+- `MAGI_FIREBASE_CREDENTIALS_PATH`：管理员 JSON 的绝对路径。Compose 不使用 `MAGI_FIREBASE_SERVICE_ACCOUNT_JSON`。
+- `MAGI_POSTGRES_PASSWORD`：`openssl rand -hex 24` 的输出。Compose 会生成数据库地址。
+- `MAGI_CLOUD_CREDENTIAL_KEY`：`openssl rand -base64 32` 的输出。请单独加密备份。更换后将无法读取已保存的提供商凭据。
 
 ## 启动与验证
 
 ```sh
 docker compose --env-file deploy/cloud.env -f compose.cloud.yaml config --quiet
-docker compose --env-file deploy/cloud.env -f compose.cloud.yaml up -d --build
+docker compose --env-file deploy/cloud.env -f compose.cloud.yaml up -d --build --wait
 curl --fail http://127.0.0.1:4124/api/health
 ```
 
-确认响应正常后，在 HTTPS 代理保留原始 Host 并禁用事件流缓冲。数据库保持私有。请阅读[运维说明](https://github.com/colus001/magi/blob/main/README.md#single-vm-cloud-startup)和[源码提供要求](https://github.com/colus001/magi/blob/main/docs/licensing.md)。
+收到 `{"status":"ok"}` 后，替换域名并将以下配置添加到同一台服务器的 Caddyfile。仅对外开放网页端口 80 和 443。保持 PostgreSQL 和 4124 端口私有。
+
+```caddy
+chat.example.com {
+    reverse_proxy 127.0.0.1:4124 {
+        flush_interval -1
+    }
+}
+```
+
+验证并重新加载 Caddy。检查 `https://chat.example.com/api/auth/config` 中的 `server.origin` 是否与实际地址一致。在[桌面和移动设备](#devices)上登录，确认回复逐步显示、附件可以打开，另一个账号看不到你的对话。
+
+## 更新和恢复
+
+- **个人版**：停止服务器，在加密存储上备份整个卷。切换到确认过的新版本后运行 `docker compose up -d --build --wait`。恢复时使用原版本和新的空卷。
+- **云端**：先停止应用，再一起备份数据库和附件。恢复时使用同一 Firebase 项目和加密密钥。
+
+请参考[备份恢复命令和 Nginx 配置](https://github.com/colus001/magi/blob/main/docs/self-hosting.md)和[源码提供要求](https://github.com/colus001/magi/blob/main/docs/licensing.md)。
+
+## 无法连接时
+
+- **端口被占用**：桌面版和个人版默认使用相同端口。若要同时运行，在 `.env` 中设置 `MAGI_API_PORT=4130` 并重新运行 Compose，同时更新浏览器和代理的端口。
+- **403**：保留原始 `Host`，确保 `MAGI_LOCAL_ORIGIN` 或 `MAGI_CLOUD_ORIGIN` 与浏览器地址一致。
+- **登录失败**：检查 Firebase 授权域名和登录方式。**回复一次性出现**时，在代理上关闭 SSE 缓冲。
+
+# 用 AI 智能体安装
+
+从下面选择一条提示词，复制给能在目标电脑上使用终端的外部 AI 智能体。Magi 聊天无法运行安装命令。
+
+## 首次安装到自己的电脑
+
+个人使用从这里开始。确认目录和端口后再批准操作。
+
+```prompt
+请在这台电脑上安装个人版 Magi。先检查 Git、Docker Compose、本地 Docker Engine 28 或以上版本、端口 4121 和已有的 Magi 安装及数据卷。遇到冲突就停下来问我。
+
+将 https://github.com/colus001/magi.git 克隆到新目录，检查 docs/self-hosting.md 和 compose.yaml。如果缺少文件，请停止。告诉我安装目录、版本、端口和存储位置，等我批准后再运行。
+
+用 docker compose up -d --wait 只启动 personal。确认宿主机只绑定 127.0.0.1，/api/health 返回 {"status":"ok"}，首页可以打开。告诉我访问地址、停止和重新启动命令。
+
+不要提升权限或修改已有文件、服务和防火墙。不要索要、读取或输出密钥或密码。我会自己连接提供商。
+```
+
+## 从手机访问
+
+个人服务器已能在电脑上打开时使用。请自行登录 Tailscale。
+
+```prompt
+我想用自己的手机访问现有的个人版 Magi。请参考 docs/self-hosting.md，以只读方式检查本地端口和已有的 Tailscale Serve 配置。告诉我如何限制为仅自己的设备可访问，并根据实际 HTTPS 地址提出 MAGI_LOCAL_ORIGIN 设置方案。
+
+未经批准不要更改设置或重启。如果已有路由占用，请停止。禁止使用 Funnel、公开端口、更改防火墙、读取秘密文件或索要凭据。说明如何在手机上验证以及如何撤销更改。
+```
+
+## 规划多账号云端部署
+
+请替换公开地址。产生费用和对外开放的操作应分别审批。
+
+```prompt
+我打算在 https://chat.example.com 部署账号隔离的 Magi Cloud。请查看 https://github.com/colus001/magi 中的 docs/self-hosting.md、compose.cloud.yaml 和 deploy/cloud.env.example，列出服务器、DNS、HTTPS 和 Firebase 的准备步骤。不要公开个人服务器。
+
+现在只制定计划。秘密值由我私下输入。不要读取或输出实际环境文件、管理员 JSON 或凭据。仅使用 config --quiet 验证配置。更改 DNS、付费、部署和重启前分别征得批准。
+
+请包括数据库和附件备份、加密密钥单独保管和恢复步骤。部署后由你检查 /api/health 和 /api/auth/config 的公开地址，我负责验证两个账号的隔离和流式回复。
+```
+
+## 安装失败时
+
+只需补充失败的步骤。不要粘贴完整日志或配置文件。
+
+```prompt
+请以只读方式诊断 Magi 安装问题。先确认个人版或云端，再查看相应的 Compose 服务状态、端口、/api/health 响应和代理路由。不要读取或输出秘密信息、对话或原始日志。禁止重启、重装、删除卷或重新生成密钥。区分已确认的事实和推测原因，提出最小修改方案、验证和回退步骤。
+```
+
+最后按[自行托管](#self-hosting)的步骤验证，并自行[连接提供商](#providers)。
 
 # 隐私和存储
 

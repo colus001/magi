@@ -178,41 +178,164 @@ On a phone, `localhost` means the phone itself. Use a cloud conversation when yo
 
 # Self-hosting
 
-Start a local server for one computer. For separate user accounts, run the cloud application with Firebase Authentication and PostgreSQL.
+Start with Docker for one person. Add Tailscale to read the same chats on your phone. Choose Cloud when each person needs separate conversations and credentials.
+
+## Choose a setup
+
+To delegate the installation, copy one of the [AI agent prompts](#agent-setup). For a manual install, choose one of these paths:
+
+- **Personal Docker** needs Git and Docker Compose. A dedicated volume holds SQLite and your files.
+- **Run locally** with Node.js and pnpm to use the same data as the desktop app.
+- **Cloud** needs an always-on server, a domain and Firebase. Budget for hosting and storage.
+
+> Anyone who can reach a personal server can use its chats and provider connections. Keep it off the public internet. Model fees apply separately in all modes.
+
+Download the source once. Run the remaining commands from the `magi` directory.
+
+```sh
+git clone https://github.com/colus001/magi.git
+cd magi
+```
+
+## Personal Docker
+
+Use Docker Engine 28+ and current Compose. Confirm `compose.yaml` exists in this folder and port 4121 is free. The first build from source can take several minutes.
+
+```sh
+docker compose version
+docker compose up -d --wait
+docker compose ps
+curl --fail http://127.0.0.1:4121/api/health
+```
+
+When `personal` is `healthy` and you see `{"status":"ok"}`, open `http://127.0.0.1:4121`. [Connect a provider](#providers) yourself with a key or supported device login. You can skip Firebase and PostgreSQL.
+
+Chats, attachments and credential files persist in `magi-personal_data` by default. Transfer desktop chats using an [archive](#chat). Use `docker compose stop` and `docker compose start` to pause and resume. `down -v` deletes the data.
 
 ## Run locally
 
 Install Node.js 24.15.0 and pnpm 10.33.4. Quit the desktop app first if it uses the same data directory.
 
 ```sh
-git clone https://github.com/colus001/magi.git
-cd magi
 pnpm install --frozen-lockfile
 pnpm start
 ```
 
-Open `http://127.0.0.1:4121`. The local API has no account authentication. Keep it off the public internet.
+Open `http://127.0.0.1:4121`. To change the [default storage directory](#privacy), set `MAGI_DATA_DIR` before startup.
+
+## Connect a phone with Tailscale
+
+For personal Docker, join both devices to the same tailnet. Restrict access to your devices first. Replace the example with your computer's actual Tailscale HTTPS origin.
+
+```sh
+MAGI_LOCAL_ORIGIN=https://your-host.your-tailnet.ts.net docker compose up -d --wait
+tailscale serve --bg http://127.0.0.1:4121
+tailscale serve status
+```
+
+Check that the displayed URL matches your setting and open it in your phone's browser. Keep `MAGI_LOCAL_ORIGIN` in the repository root `.env` for subsequent starts. Leave the computer on. Avoid public Funnel exposure.
 
 ## Prepare a cloud server
 
-Use Docker Compose and an HTTPS domain. Register a Firebase web app, enable a sign-in method and authorize the domain. Store the Admin service account JSON privately outside the repository.
+1. Point your DNS name at the server. Replace `chat.example.com` below.
+2. Register a web app under **Project settings → General** in Firebase. Under **Authentication → Sign-in method**, enable Google or email/password. Add the hostname under **Settings → Authorized domains**.
+3. Under **Project settings → Service accounts**, download the Admin JSON. Keep it private outside the checkout and readable by the container user (UID 1000).
+4. Create the environment file on first install only.
 
 ```sh
-cp deploy/cloud.env.example deploy/cloud.env
-chmod 600 deploy/cloud.env
+test -e deploy/cloud.env || (umask 077 && cp deploy/cloud.env.example deploy/cloud.env)
 ```
 
-Replace all placeholders in `deploy/cloud.env`. Set `MAGI_CLOUD_ORIGIN` to the exact HTTPS origin and `MAGI_FIREBASE_CREDENTIALS_PATH` to the JSON path. Supply Firebase web settings and a random database password. For `MAGI_CLOUD_CREDENTIAL_KEY`, use 32 independently generated random bytes encoded in Base64. Keep this key stable and back it up separately.
+Enter these required values in `deploy/cloud.env` yourself. Run each random generator once in a private terminal.
+
+- `MAGI_CLOUD_ORIGIN`: your exact HTTPS origin without a path.
+- `MAGI_FIREBASE_API_KEY`, `MAGI_FIREBASE_AUTH_DOMAIN`, `MAGI_FIREBASE_PROJECT_ID`, `MAGI_FIREBASE_APP_ID`: copy the web app's `apiKey`, `authDomain`, `projectId` and `appId`, respectively.
+- `MAGI_FIREBASE_CREDENTIALS_PATH`: absolute path to the Admin JSON. Compose ignores `MAGI_FIREBASE_SERVICE_ACCOUNT_JSON`.
+- `MAGI_POSTGRES_PASSWORD`: output of `openssl rand -hex 24`. Compose builds the database URL.
+- `MAGI_CLOUD_CREDENTIAL_KEY`: output of `openssl rand -base64 32`. Keep a separate encrypted backup. Replacing it makes saved provider credentials unreadable.
 
 ## Start and verify
 
 ```sh
 docker compose --env-file deploy/cloud.env -f compose.cloud.yaml config --quiet
-docker compose --env-file deploy/cloud.env -f compose.cloud.yaml up -d --build
+docker compose --env-file deploy/cloud.env -f compose.cloud.yaml up -d --build --wait
 curl --fail http://127.0.0.1:4124/api/health
 ```
 
-After a successful response, preserve the original Host at the HTTPS proxy and disable buffering for event streams. Keep the database private. Review the [operator guide](https://github.com/colus001/magi/blob/main/README.md#single-vm-cloud-startup) and [source offer checklist](https://github.com/colus001/magi/blob/main/docs/licensing.md).
+After `{"status":"ok"}`, add this block to the Caddyfile on the same host. Substitute your domain. Expose only web ports 80 and 443. Keep PostgreSQL and port 4124 private.
+
+```caddy
+chat.example.com {
+    reverse_proxy 127.0.0.1:4124 {
+        flush_interval -1
+    }
+}
+```
+
+Validate and reload Caddy. Check `server.origin` at `https://chat.example.com/api/auth/config` against your real URL. Sign in on [desktop and mobile](#devices). Verify that replies stream progressively, attachments open and a second account cannot see your chats.
+
+## Updates and recovery
+
+- **Personal**: stop the server and back up the entire volume on encrypted storage. Run `docker compose up -d --build --wait` from the approved new version. Restore with the original version and an empty volume.
+- **Cloud**: stop the app before taking a database dump and attachment snapshot together. Recover with the same Firebase project and encryption key.
+
+See [backup and restore commands and Nginx configuration](https://github.com/colus001/magi/blob/main/docs/self-hosting.md) and the [source offer checklist](https://github.com/colus001/magi/blob/main/docs/licensing.md).
+
+## Connection problems
+
+- **Port in use**: desktop and personal servers share a default port. To keep desktop running, set `MAGI_API_PORT=4130` in `.env`, rerun Compose and change the browser and proxy ports accordingly.
+- **403**: preserve the original `Host` and match `MAGI_LOCAL_ORIGIN` or `MAGI_CLOUD_ORIGIN` to the browser address.
+- **Login fails**: check Firebase authorized domains and providers. **Responses arrive all at once**: disable SSE buffering at the proxy.
+
+# Setup with an AI agent
+
+Copy one prompt into an external AI agent with terminal access on the target machine. Magi chat cannot run installation commands.
+
+## First install on my computer
+
+Start here for personal use. Review the proposed directory and port before approving.
+
+```prompt
+Install personal Magi on this computer. Check Git, Docker Compose, local Docker Engine 28+, port 4121 and existing Magi installs and volumes. Stop and ask if anything conflicts.
+
+Clone https://github.com/colus001/magi.git into a new folder. Review docs/self-hosting.md and compose.yaml. Stop if either is missing. Show me the location, revision, port and storage before asking for approval to run it.
+
+After approval start only personal with docker compose up -d --wait. Verify the host binding is 127.0.0.1 only, /api/health returns {"status":"ok"} and the home page loads. Report the URL and stop and restart commands.
+
+Do not elevate privileges or change existing files, services or firewall rules. Never request, read or print secrets. I will connect my provider.
+```
+
+## Access from my phone
+
+Use this once the personal server works on your computer. Sign in to Tailscale yourself.
+
+```prompt
+Help me access my existing personal Magi from my phone. Follow docs/self-hosting.md. Check the local port and existing Tailscale Serve configuration read-only. Show me how to restrict access to my devices and propose MAGI_LOCAL_ORIGIN for the real HTTPS URL.
+
+Wait for approval before changing settings or restarting. Stop if a route is already in use. Never use Funnel, publish ports, change the firewall, read secret files or request credentials. Explain how to verify on my phone and undo the changes.
+```
+
+## Plan a multi-user cloud
+
+Replace the example with your public address. Approve costs and public exposure separately.
+
+```prompt
+Plan a Magi Cloud installation with separate accounts at https://chat.example.com. Review docs/self-hosting.md, compose.cloud.yaml and deploy/cloud.env.example in https://github.com/colus001/magi. List the server, DNS, HTTPS and Firebase steps. Never expose the personal server.
+
+Plan only for now. I will enter secrets privately. Never read or print real environment files, Admin JSON or credentials. Validate with config --quiet only. Ask separately before changing DNS, incurring costs, deploying or restarting.
+
+Include database and attachment backups, separate encryption key storage and recovery. After deployment you can check /api/health and the origin in /api/auth/config. Leave two-account isolation and streaming checks to me.
+```
+
+## Diagnose a failed installation
+
+Add the step that failed. Omit raw logs and configuration files.
+
+```prompt
+Diagnose my Magi installation read-only. Identify personal or Cloud first. Check the matching Compose service status, ports, /api/health response and proxy route. Never read or print secrets, conversations or raw logs. Do not restart, reinstall, delete volumes or regenerate keys. Separate observations from possible causes. Propose the smallest fix, a verification step and a rollback.
+```
+
+Finish the [self-hosting checks](#self-hosting) and [connect your provider](#providers) yourself.
 
 # Privacy and storage
 

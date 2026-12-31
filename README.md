@@ -142,6 +142,13 @@ only when serving a different trusted web build directory.
 
 ## Personal Self-Hosting (Tailscale, LAN, Or Reverse Proxy)
 
+With a current Docker Engine and Compose, run `docker compose up -d --wait` at the
+repository root, then open <http://127.0.0.1:4121>. This builds the personal server
+with a separate SQLite volume. Quit Desktop first if it occupies that port, or
+set `MAGI_API_PORT` in `.env`. See the [setup guide](docs/self-hosting.md) for
+[AI agent prompts](docs/self-hosting.md#delegate-setup-to-an-ai-agent), backups
+and the separate multi-user Cloud configuration.
+
 The local runtime can serve your other devices using the same SQLite database,
 attachments, and provider connections. It requires neither a Magi account nor
 Firebase or PostgreSQL. The host machine stores the data and executes conversations;
@@ -708,7 +715,7 @@ docker compose --env-file deploy/cloud.env -f compose.cloud.yaml ps
 
 The Compose file publishes Magi only at `127.0.0.1:4124`. Put an HTTPS reverse proxy
 on the VM in front of it, preserve the public `Host`, disable response buffering for
-`/api/*/events`, and allow requests to remain open beyond Magi's 120-second run limit.
+event streams, and allow long-lived responses. Runs have no fixed total duration.
 `MAGI_CLOUD_ORIGIN` must exactly match the public HTTPS origin. The application fails
 closed when required database, encryption, attachment, origin, or Firebase settings
 are missing. `MAGI_CLOUD_MAX_RUNTIMES` defaults to 16 and idle owner runtimes expire
