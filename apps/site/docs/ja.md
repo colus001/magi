@@ -178,41 +178,164 @@ MCP を通じて会話から外部サービスのツールを使えます。引�
 
 # セルフホスト
 
-1台で使うならローカルサーバーから始めます。利用者ごとにアカウントを分けるなら Firebase 認証と PostgreSQL を使うクラウド版を構成します。
+個人で使うなら Docker から始めましょう。スマートフォンでも同じ会話を開くには Tailscale を追加します。利用者ごとに会話と認証情報を分ける場合はクラウド版を選びます。
+
+## 方式を選ぶ
+
+作業を任せるなら [AI エージェントへの依頼文](#agent-setup)を一つコピーします。自分で設定する場合は次のいずれかを選びます。
+
+- **個人用 Docker**：Git と Docker Compose が必要です。SQLite とファイルは専用ボリュームに保存します。
+- **ローカル実行**：Node.js と pnpm を使い、デスクトップ版と同じデータを開けます。
+- **クラウド**：常時稼働するサーバー、ドメイン、Firebase が必要です。サーバーやストレージに費用がかかる場合があります。
+
+> 個人用サーバーに接続できる人は全員、同じ会話とプロバイダー接続を利用できます。インターネットに直接公開しないでください。どの方式でもモデル利用料は別途かかります。
+
+最初に一度だけソースを取得し、以降のコマンドは `magi` ディレクトリで実行します。
+
+```sh
+git clone https://github.com/colus001/magi.git
+cd magi
+```
+
+## 個人用 Docker で始める
+
+Docker Engine 28 以上と最新の Compose を使います。現在のフォルダーに `compose.yaml` があり、ポート 4121 が空いていることを確認します。初回のビルドには数分かかることがあります。
+
+```sh
+docker compose version
+docker compose up -d --wait
+docker compose ps
+curl --fail http://127.0.0.1:4121/api/health
+```
+
+`personal` が `healthy` になり `{"status":"ok"}` が返ったら、`http://127.0.0.1:4121` を開きます。キーまたは対応するデバイスログインで[プロバイダーを接続](#providers)します。Firebase と PostgreSQL は不要です。
+
+会話、添付ファイル、認証ファイルは既定で `magi-personal_data` に残ります。デスクトップ版の会話は[アーカイブ](#chat)で移します。停止は `docker compose stop`、再開は `docker compose start` です。`down -v` はデータを削除します。
 
 ## ローカルで実行
 
 Node.js 24.15.0 と pnpm 10.33.4 を用意します。同じデータフォルダーを使うデスクトップ版は先に終了します。
 
 ```sh
-git clone https://github.com/colus001/magi.git
-cd magi
 pnpm install --frozen-lockfile
 pnpm start
 ```
 
-`http://127.0.0.1:4121` を開きます。ローカル API にはアカウント認証がありません。インターネットへ直接公開しないでください。
+`http://127.0.0.1:4121` を開きます。[保存先](#privacy)を変更するには起動前に `MAGI_DATA_DIR` を指定します。
+
+## Tailscale でスマートフォンから接続
+
+個人用 Docker の例です。両端末を同じ Tailscale ネットワークに参加させ、自分の端末だけにアクセスを制限します。例の URL を実際の Tailscale HTTPS アドレスに置き換えます。
+
+```sh
+MAGI_LOCAL_ORIGIN=https://your-host.your-tailnet.ts.net docker compose up -d --wait
+tailscale serve --bg http://127.0.0.1:4121
+tailscale serve status
+```
+
+表示された URL が設定と一致することを確認し、スマートフォンのブラウザーで開きます。次回も使うにはルートの `.env` に `MAGI_LOCAL_ORIGIN` を保存します。パソコンの電源は入れたままにします。公開用の Funnel は使わないでください。
 
 ## クラウドの準備
 
-Docker Compose と HTTPS ドメインが必要です。Firebase にウェブアプリを登録し、ログイン方法を有効にしてドメインを承認します。管理用サービスアカウントの JSON はリポジトリ外に非公開で保管します。
+1. DNS でドメインをサーバーに向けます。例の `chat.example.com` を置き換えます。
+2. Firebase の **プロジェクトの設定 → 全般** でウェブアプリを登録します。**Authentication → ログイン方法** で Google またはメールとパスワードを有効にし、**設定 → 承認済みドメイン** にホスト名を追加します。
+3. **プロジェクトの設定 → サービス アカウント** から管理用 JSON を取得します。リポジトリ外に非公開で保管し、コンテナのユーザー（UID 1000）が読めるようにします。
+4. 初回のみ設定ファイルを作成します。
 
 ```sh
-cp deploy/cloud.env.example deploy/cloud.env
-chmod 600 deploy/cloud.env
+test -e deploy/cloud.env || (umask 077 && cp deploy/cloud.env.example deploy/cloud.env)
 ```
 
-`deploy/cloud.env` の例をすべて置き換えます。`MAGI_CLOUD_ORIGIN` に正確な HTTPS オリジン、`MAGI_FIREBASE_CREDENTIALS_PATH` に JSON のパスを設定します。Firebase のウェブ設定とランダムな DB パスワードを入力します。`MAGI_CLOUD_CREDENTIAL_KEY` は別に生成した32バイトの乱数を Base64 に変換して使います。変更せず別の場所にバックアップしてください。
+`deploy/cloud.env` に次の必須項目を自分で入力します。乱数は非公開の端末でそれぞれ一度だけ生成します。
+
+- `MAGI_CLOUD_ORIGIN`：パスを含まない実際の HTTPS オリジン。
+- `MAGI_FIREBASE_API_KEY`、`MAGI_FIREBASE_AUTH_DOMAIN`、`MAGI_FIREBASE_PROJECT_ID`、`MAGI_FIREBASE_APP_ID`：ウェブ設定の `apiKey`、`authDomain`、`projectId`、`appId` を順に転記します。
+- `MAGI_FIREBASE_CREDENTIALS_PATH`：管理用 JSON の絶対パス。Compose では `MAGI_FIREBASE_SERVICE_ACCOUNT_JSON` は使いません。
+- `MAGI_POSTGRES_PASSWORD`：`openssl rand -hex 24` の出力。DB の URL は Compose が組み立てます。
+- `MAGI_CLOUD_CREDENTIAL_KEY`：`openssl rand -base64 32` の出力。別途暗号化して保管します。変更すると保存済みの認証情報を読めなくなります。
 
 ## 起動と確認
 
 ```sh
 docker compose --env-file deploy/cloud.env -f compose.cloud.yaml config --quiet
-docker compose --env-file deploy/cloud.env -f compose.cloud.yaml up -d --build
+docker compose --env-file deploy/cloud.env -f compose.cloud.yaml up -d --build --wait
 curl --fail http://127.0.0.1:4124/api/health
 ```
 
-正常応答を確認し、HTTPS プロキシで元の Host を保持してイベントストリームのバッファリングを無効にします。DB は非公開にします。[運用ガイド](https://github.com/colus001/magi/blob/main/README.md#single-vm-cloud-startup) と [ソース公開の条件](https://github.com/colus001/magi/blob/main/docs/licensing.md) を確認してください。
+`{"status":"ok"}` が返ったら、同じホストの Caddyfile にドメインを置き換えて追記します。ウェブには 80、443 のみを公開し、PostgreSQL と 4124 は非公開にします。
+
+```caddy
+chat.example.com {
+    reverse_proxy 127.0.0.1:4124 {
+        flush_interval -1
+    }
+}
+```
+
+Caddy の設定を検証して再読み込みし、`https://chat.example.com/api/auth/config` の `server.origin` が実際の URL と一致するか確認します。[デスクトップとモバイル](#devices)でログインし、逐次応答、添付ファイル、別アカウントから会話が見えないことを確認します。
+
+## 更新と復旧
+
+- **個人用**：停止してボリューム全体を暗号化してバックアップします。確認した新版で `docker compose up -d --build --wait` を実行します。復元には元のバージョンと空のボリュームを使います。
+- **クラウド**：アプリを停止して DB ダンプと添付ファイルを一緒に保存します。同じ Firebase プロジェクトと暗号鍵で復旧します。
+
+[バックアップ・復元コマンドと Nginx 設定](https://github.com/colus001/magi/blob/main/docs/self-hosting.md)と[ソース公開の条件](https://github.com/colus001/magi/blob/main/docs/licensing.md)も確認してください。
+
+## 接続できないとき
+
+- **ポート使用中**：デスクトップ版と併用するには `.env` に `MAGI_API_PORT=4130` を設定して Compose を再実行し、ブラウザーとプロキシのポートも変更します。
+- **403**：元の `Host` を保持し、`MAGI_LOCAL_ORIGIN` または `MAGI_CLOUD_ORIGIN` をブラウザーのアドレスに合わせます。
+- **ログイン失敗**：Firebase の承認済みドメインとログイン方法を確認します。**応答がまとめて届く**場合はプロキシの SSE バッファリングを無効にします。
+
+# AI エージェントで設定
+
+対象のパソコンでターミナルを操作できる外部 AI エージェントに、次の依頼文を一つコピーして渡します。Magi のチャットではインストールコマンドを実行できません。
+
+## 自分のパソコンに初めて導入する
+
+個人で使う場合はここから始めます。フォルダーとポートを確認してから承認します。
+
+```prompt
+このパソコンに個人用 Magi を導入してください。Git、Docker Compose、ローカルの Docker Engine 28 以上、ポート 4121、既存の Magi とボリュームを確認し、競合したら作業を止めて相談してください。
+
+新しいフォルダーに https://github.com/colus001/magi.git を取得し、docs/self-hosting.md と compose.yaml を確認してください。ファイルがなければ停止してください。導入先、バージョン、ポートと保存先を示して承認を待ってください。
+
+承認後に docker compose up -d --wait で personal だけを起動し、ホスト側が 127.0.0.1 のみに限定され、/api/health が {"status":"ok"} を返し、トップ画面が開くことを確認してください。URL と停止・再開方法も教えてください。
+
+権限昇格、既存ファイル・サービス・ファイアウォールの変更、秘密情報の要求・読み取り・表示は禁止です。プロバイダーには自分で接続します。
+```
+
+## スマートフォンからも開く
+
+個人用サーバーが動作してから使います。Tailscale には自分でログインします。
+
+```prompt
+既存の個人用 Magi を自分のスマートフォンから開きたいです。docs/self-hosting.md を参照し、ローカルポートと Tailscale Serve の既存設定を読み取り専用で確認してください。自分の端末だけに制限する手順と実際の HTTPS URL に合わせた MAGI_LOCAL_ORIGIN を提案してください。
+
+承認前の設定変更や再起動は禁止です。経路が使用中なら停止してください。Funnel、ポート公開、ファイアウォール変更、秘密ファイルの読み取り、認証情報の要求は禁止です。スマートフォンでの確認と元に戻す手順を説明してください。
+```
+
+## 複数アカウントのクラウドを計画する
+
+公開アドレスを置き換えます。課金と外部公開は個別に承認します。
+
+```prompt
+https://chat.example.com に利用者別の Magi Cloud を構築したいです。https://github.com/colus001/magi の docs/self-hosting.md、compose.cloud.yaml、deploy/cloud.env.example からサーバー、DNS、HTTPS、Firebase の準備手順をまとめてください。個人用サーバーは公開しないでください。
+
+まず計画だけをお願いします。秘密情報は自分で入力します。実際の環境ファイル、管理用 JSON、認証情報の読み取りや出力は禁止です。設定確認には config --quiet のみを使い、DNS 変更、課金、デプロイ、再起動は個別に承認を求めてください。
+
+DB と添付ファイルのバックアップ、暗号鍵の別保管、復元手順を含めてください。導入後は /api/health と /api/auth/config の公開アドレスを確認してください。アカウント分離と逐次応答は私が確認します。
+```
+
+## インストールが止まったとき
+
+失敗した手順だけを追記し、ログや設定ファイルの原文は貼り付けないでください。
+
+```prompt
+Magi の問題を読み取り専用で診断してください。個人用かクラウドかを確認し、該当する Compose サービスの状態、ポート、/api/health の応答とプロキシ経路を調べてください。秘密情報・会話・ログ原文の読み取りや表示、再起動、再インストール、ボリューム削除、鍵の再生成は禁止です。事実と推測を分け、最小限の修正案、確認方法、取り消し手順を教えてください。
+```
+
+最後に[セルフホスト](#self-hosting)の手順で動作を確認し、[プロバイダー](#providers)には自分で接続します。
 
 # プライバシーと保存先
 
