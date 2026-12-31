@@ -131,7 +131,14 @@ export function Preferences({
         <Globe size={17} />
         {shortName[locale]}
         <ChevronDown size={13} />
-        <select value={locale} aria-label={text.language} onChange={(event) => onChange(event.target.value as Locale)}>
+        <select
+          value={locale}
+          aria-label={text.language}
+          onChange={(event) => {
+            const language = locales.find((code) => code === event.currentTarget.value)
+            if (language) onChange(language)
+          }}
+        >
           {locales.map((code) => (
             <option value={code} key={code} lang={code}>
               {languageNames[code]}
