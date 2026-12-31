@@ -1,4 +1,5 @@
 import { expect, test } from "vitest"
+import { previousCloudOrigin, publicCloudOrigin } from "@magi/client/server-presets"
 import { createConnectionState } from "../src/connection-state"
 import { CloudSignInError } from "../src/cloud-auth"
 import { connectServer, type ServerConnection } from "../src/server-connection"
@@ -129,6 +130,31 @@ test("missing Cloud credentials require explicit sign-in and cancelled approval 
   })
   expect(controller.getSnapshot().error).toBeInstanceOf(CloudSignInError)
   expect(writes).toBe(0)
+})
+
+test("a retired Cloud origin stays selected until an explicit connection succeeds", async () => {
+  const requests: string[] = []
+  let saved = previousCloudOrigin
+  const controller = createConnectionState({
+    getSelection: async () => saved,
+    saveSelection: async (origin) => {
+      saved = origin
+    },
+    removeSelection: async () => {
+      throw new Error("Unexpected selection removal")
+    },
+    connect: async (origin, intent) => {
+      requests.push(`${intent} ${origin}`)
+      if (origin === previousCloudOrigin) throw new Error("Gone")
+      return undefined
+    },
+  })
+  await controller.restore()
+  expect(requests).toEqual([`restore ${previousCloudOrigin}`])
+  await controller.connect(publicCloudOrigin)
+  expect(requests).toEqual([`restore ${previousCloudOrigin}`, `connect ${publicCloudOrigin}`])
+  expect(saved).toBe(previousCloudOrigin)
+  expect(controller.getSnapshot()).toMatchObject({ phase: "recovery", savedOrigin: previousCloudOrigin })
 })
 
 test("storage failures are recoverable without silently treating the device as unconfigured", async () => {

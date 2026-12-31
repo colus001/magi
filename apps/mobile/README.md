@@ -199,7 +199,10 @@ automatic provider/tool replay is introduced.
 
 ## Choose a server
 
-On first launch, the app recommends **Magi Cloud** at `https://magi.bvlt.run`.
+On first launch, the app recommends **Magi Cloud** at `https://cloud.magi.bvlt.run`.
+After the domain change, users with `https://magi.bvlt.run` saved can choose
+**Continue with Magi Cloud** on the recovery screen and sign in again. Older builds
+can enter the new origin using **Use another server**.
 To use a different origin, choose another server and sign in to that server.
 Choose **Continue with Magi Cloud** to explicitly discover and sign in to that server.
 Conversations remain private to the account. The app does not contact or save the

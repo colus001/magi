@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist": "catalog:",
     "@magi/chat": "workspace:*",
     "@magi/client": "workspace:*",
     "@magi/i18n": "workspace:*",
@@ -26,8 +26,8 @@
     "cn": "0.2.6",
     "firebase": "12.19.0",
     "katex": "0.19.1",
-    "lucide-react": "1.43.0",
-    "mdast-util-from-markdown": "2.0.3",
+    "lucide-react": "catalog:",
+    "mdast-util-from-markdown": "catalog:",
     "motion": "13.2.0",
     "radix-ui": "1.6.7",
     "react": "catalog:",
@@ -38,11 +38,11 @@
     "use-stick-to-bottom": "1.1.6"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "4.3.3",
+    "@tailwindcss/vite": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "zod": "4.6.7",

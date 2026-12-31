@@ -20,6 +20,8 @@ import {
   chooseAnswer,
   emptyAnswer,
   questionAnswers,
+  questionStep,
+  toggleCustom,
   writeAnswer,
   removeConversation,
   mergeProgress,
@@ -89,6 +91,20 @@ describe("conversation view state", () => {
     ])
     expect(questionAnswers([chooseAnswer(multi, first, "Busan")])).toBeUndefined()
     expect(questionAnswers([chooseAnswer(multi, first, null)])).toEqual([null])
+  })
+
+  test("question navigation returns to skipped answers and only submits active choices", () => {
+    const single = { text: "Where?", options: ["Seoul", "Busan"], multiple: false, recommended: 1 }
+    const multi = { ...single, multiple: true }
+    const questions = [single, multi]
+    const custom = writeAnswer(multi, chooseAnswer(multi, emptyAnswer(), "Busan"), "Tokyo")
+    const last = questionStep(questions, [emptyAnswer(), custom], 1)
+    expect(last).toMatchObject({ next: 0, submit: false, progress: [false, true] })
+    const first = questionStep(questions, last.edit(toggleCustom(multi, custom)), 0)
+    expect(first.options[0]).toEqual({ label: "Seoul", description: "" })
+    const complete = questionStep(questions, first.edit(chooseAnswer(single, first.draft, null)), 1)
+    expect(complete).toMatchObject({ submit: true, answers: [null, ["Busan"]] })
+    expect(questionAnswers(complete.edit(toggleCustom(multi, complete.draft)))).toEqual([null, ["Busan", "Tokyo"]])
   })
 
   test("only the latest completed answer offers prompts and commands cannot be suggested", () => {

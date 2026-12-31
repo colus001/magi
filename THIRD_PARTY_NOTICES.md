@@ -46,8 +46,10 @@ ordinary package dependencies remain governed by those dependencies.
 - `apps/web/src/components/ui` and related Tailwind variants include adaptations of
   shadcn/ui. Copyright (c) 2023 shadcn. [MIT notice](licenses/shadcn.txt).
 - [Geist](licenses/Geist.txt) is distributed under the SIL Open Font License 1.1.
-  [KaTeX](licenses/KaTeX.txt) is distributed under the MIT license. Web builds
+  [KaTeX](licenses/KaTeX.txt) is distributed under the MIT license. Web and site builds
   include Vite's third-party license inventory under `licenses/dependencies.txt`.
+- The site uses [Wrangler](https://github.com/cloudflare/workers-sdk) (MIT OR Apache-2.0)
+  as a development and deployment tool.
 
 ## Native distributions
 
@@ -64,6 +66,11 @@ printed above, with their respective copyright notices:
 - msgpackr-extract native packages: Copyright (c) 2020 Kris Zyp
 - @tokenizer/token: Copyright (c) 2020-2026 Borewit
 
+The build tools also use these MIT-licensed dependencies:
+
+- js-yaml 4.3.3: Copyright (C) 2011-2015 by Vitaly Puzrin
+- ws 7.5.16: Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>
+
 Sharp is distributed under Apache-2.0. Its native libraries include dynamically
 linked LGPL components. See [component notices](licenses/sharp-libvips.txt),
 [LGPLv3](licenses/LGPL-3.0.txt) and [GPLv3](licenses/GPL-3.0.txt).
@@ -75,7 +82,7 @@ includes its native binding. You may replace or rebuild the shared libraries and
 debug modifications under the applicable licenses. Rebuild Magi with your
 replacement libraries and your own signing identity when required by the OS.
 
-Source downloads for the covered native libraries in the 0.1.0 desktop builds:
+Source downloads for the covered native libraries in the 0.1.0 and 0.1.1 desktop builds:
 
 - [libvips 8.18.8](https://github.com/libvips/libvips/releases/download/v8.18.8/vips-8.18.8.tar.xz)
 - [GLib 2.91.0](https://download.gnome.org/sources/glib/2.91/glib-2.91.0.tar.xz)

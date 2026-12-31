@@ -47,6 +47,7 @@ import {
   type ChatSettings,
   MAX_SYSTEM_PROMPT_BYTES,
 } from "@magi/chat/contracts"
+import { previousCloudOrigin, publicCloudOrigin } from "@magi/client/server-presets"
 import { ConversationFiles } from "./conversation-files"
 import { requireMagiServer } from "./magi-client"
 import { magiFollowUpDraft } from "./magi-follow-up"
@@ -1627,6 +1628,17 @@ export function App({
     }
   }
 
+  const questionForm = question && pausedRun && (
+    <ChatQuestionForm
+      key={`${pausedRun.id}:${question.toolCallId}`}
+      questions={question.questions}
+      approval={question.approval}
+      busy={resumeBusy}
+      onCancel={cancelPausedRun}
+      onAnswer={(answers) => void continueRun(pausedRun, undefined, { toolCallId: question.toolCallId, answers })}
+    />
+  )
+
   const requestPause = async () => {
     if (!activeRun || activeRun.pauseRequested) return
     setError(undefined)
@@ -2526,18 +2538,7 @@ export function App({
                           }
                         />
                       ))}
-                      {!selectedResearchBranchId && question && (
-                        <ChatQuestionForm
-                          key={`${pausedRun!.id}:${question.toolCallId}`}
-                          questions={question.questions}
-                          approval={question.approval}
-                          busy={resumeBusy}
-                          onCancel={cancelPausedRun}
-                          onAnswer={(answers) =>
-                            void continueRun(pausedRun, undefined, { toolCallId: question.toolCallId, answers })
-                          }
-                        />
-                      )}
+                      {!selectedResearchBranchId && question?.approval && questionForm}
                       {followUps.length > 0 && (
                         <div className="chat-choices" role="group" aria-label={t("Suggested prompts")}>
                           {followUps.map((text) => (
@@ -2719,6 +2720,7 @@ export function App({
                   </div>
                 </div>
               )}
+              {!question?.approval && questionForm}
               <form
                 className="composer"
                 hidden={Boolean(question)}
@@ -6465,7 +6467,7 @@ function ServerSettingsPanel({
   readonly server: ServerIdentity
   readonly servers: ReadonlyArray<ServerIdentity>
 }) {
-  const [address, setAddress] = useState("")
+  const [address, setAddress] = useState(server.origin === previousCloudOrigin ? publicCloudOrigin : "")
   const { t } = useI18n()
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)

@@ -10,11 +10,26 @@ import {
   isEntityId,
   isModelSelection,
   isProviderId,
+  isQuestionInput,
   isPersistToolCallsRequest,
   toolCheckpointParts,
   type PersistToolCallsRequest,
   MAX_SYSTEM_PROMPT_BYTES,
 } from "../src/contracts"
+
+test("questions accept legacy choices and validate structured options by their answer labels", () => {
+  const valid = (options: unknown[], header?: string) =>
+    isQuestionInput({ questions: [{ header, text: "Where?", multiple: false, recommended: 1, options }] })
+  const coast = { label: "Busan", description: "Explore the coast." }
+  const city = { label: "Seoul", description: "Visit palaces." }
+  expect(valid(["Busan", "Seoul"])).toBe(true)
+  expect(valid([coast, city], "Destination")).toBe(true)
+  expect(valid([coast, city], "x".repeat(31))).toBe(false)
+  expect(valid([coast, { ...city, label: " Busan " }])).toBe(false)
+  expect(valid([coast, { ...city, description: " " }])).toBe(false)
+  expect(valid([coast, { ...city, description: "x".repeat(241) }])).toBe(false)
+  expect(valid([coast, "Seoul"])).toBe(false)
+})
 
 test("checkpoint continuation metadata does not alter normalized tool identities", () => {
   const input: PersistToolCallsRequest = {

@@ -23,6 +23,7 @@
     "dev:cloud": "turbo watch dev --filter @magi/cloud",
     "dev:desktop": "turbo watch dev --filter @magi/desktop --filter @magi/web",
     "dev:web": "turbo watch dev --filter @magi/web",
+    "dev:site": "turbo run dev --filter @magi/site",
     "dev:mobile": "turbo watch dev --filter @magi/local --filter @magi/web --filter @magi/mobile",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

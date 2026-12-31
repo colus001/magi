@@ -725,12 +725,6 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.chat-question fieldset {
-  min-width: 0;
-}
-.chat-question legend {
-  font-weight: 550;
-}
 .chat-question p,
 .chat-answers dt {
   color: var(--ink-soft);
@@ -746,23 +740,13 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.chat-question .chat-choices {
-  margin-block: 0.625rem;
-}
-.chat-choices button,
-.chat-question input {
+.chat-choices button {
   border-radius: 0.75rem;
   border: 1px solid var(--input);
   padding: 0.625rem 0.875rem;
   min-height: 44px;
   max-width: 100%;
   font-size: 0.9375rem;
-}
-.chat-question input {
-  width: 100%;
-  font-size: 1rem;
-}
-.chat-choices button {
   display: inline-flex;
   gap: 0.5rem;
   align-items: center;
@@ -775,24 +759,16 @@
 .chat-choices button:enabled:hover {
   background: var(--muted);
 }
-.chat-choices button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--primary) 9%, var(--paper));
-  border-color: var(--primary);
-}
-.chat-choices small,
 .chat-choices svg {
   color: var(--primary);
   flex-shrink: 0;
-}
-.chat-choices svg {
   width: 1rem;
   height: 1rem;
 }
 .chat-choices button:disabled {
   opacity: 0.65;
 }
-.chat-choices button:focus-visible,
-.chat-question input:focus-visible {
+.chat-choices button:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
@@ -3242,6 +3218,7 @@ details.assistant-activity[open] .assistant-activity-chevron {
 }
 
 .composer,
+.question-dock,
 .error-banner,
 .credential-hint,
 .privacy-line {
@@ -3250,7 +3227,8 @@ details.assistant-activity[open] .assistant-activity-chevron {
   margin-left: auto;
 }
 
-.composer {
+.composer,
+.question-dock {
   position: relative;
   min-width: 0;
   padding: 0.65rem;
@@ -3258,6 +3236,184 @@ details.assistant-activity[open] .assistant-activity-chevron {
   border: 1px solid rgba(17, 18, 15, 0.15);
   border-radius: 0.9rem;
   box-shadow: var(--shadow-paper);
+}
+
+.question-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  max-height: min(70dvh, calc(100dvh - 9rem));
+  border-color: var(--input);
+}
+.question-top,
+.question-hint,
+.question-footer {
+  display: flex;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+.question-top {
+  padding: 0.375rem 0.75rem 0.125rem 1.125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.question-top strong {
+  flex: 1;
+  margin-inline: 0.625rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.question-top > :last-child {
+  margin-inline-start: 0.375rem;
+}
+.question-segment {
+  width: clamp(1.5rem, 6vw, 2rem);
+  height: 2rem;
+  padding-inline: 2px;
+}
+.question-segment::before {
+  content: "";
+  display: block;
+  height: 0.25rem;
+  border-radius: 1rem;
+  background: var(--input);
+  transition: background-color 140ms;
+}
+.question-segment[data-answered="true"]::before {
+  background: color-mix(in srgb, var(--primary) 50%, var(--paper));
+}
+.question-segment:is(:hover, [aria-current])::before {
+  background: var(--primary);
+}
+.question-body {
+  padding: 0 0.5rem 0.5rem;
+  overscroll-behavior: contain;
+  overflow-y: auto;
+}
+.question-body h3 {
+  margin: 0.125rem 0.625rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.question-body h3.truncate {
+  white-space: nowrap;
+}
+.question-hint {
+  justify-content: space-between;
+  padding-inline: 0.625rem;
+  margin-bottom: 0.25rem;
+}
+.question-hint button {
+  min-height: 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.question-hint button:is(:hover, [aria-pressed="true"]),
+.question-option small {
+  color: var(--primary);
+  font-weight: 550;
+}
+.question-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem;
+  border-radius: 0.625rem;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  text-align: start;
+  transition: background-color 120ms;
+}
+.question-option:enabled:hover {
+  background: var(--muted);
+}
+.question-option[aria-checked="true"] {
+  background: color-mix(in srgb, var(--primary) 8%, var(--paper-raised));
+}
+.question-dock :is(button, textarea):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.question-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.25rem;
+  color: var(--primary-foreground);
+  border: 1px solid var(--ink-soft);
+  border-radius: 0.25rem;
+}
+[role="radio"] .question-mark {
+  border-radius: 50%;
+}
+[aria-checked="true"] .question-mark {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+[role="radio"][aria-checked="true"] .question-mark::after {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  background: currentColor;
+  border-radius: 50%;
+}
+.question-mark svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke-width: 3;
+}
+[aria-checked="false"] .question-mark svg {
+  visibility: hidden;
+}
+.question-option small {
+  font-size: 0.75rem;
+  margin-inline-start: 0.5rem;
+}
+.question-description {
+  display: block;
+  font-weight: 400;
+  font-size: 0.84375rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.question-custom textarea {
+  display: block;
+  field-sizing: content;
+  margin: 0.375rem 0.625rem 0.25rem 2.375rem;
+  width: calc(100% - 3rem);
+  padding: 0.5rem;
+  border: 1px solid var(--input);
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  resize: none;
+  max-height: 6rem;
+}
+.question-footer {
+  gap: 0.5rem;
+  border-top: 1px solid var(--rule);
+  padding: 0.625rem 0.75rem;
+}
+.question-footer > :first-child {
+  margin-inline-end: auto;
+}
+@media (pointer: coarse) {
+  .question-footer button,
+  .question-top button,
+  .question-hint button {
+    min-height: 2.75rem;
+  }
 }
 
 .composer:focus-within {
@@ -5320,6 +5476,10 @@ details.assistant-activity[open] .assistant-activity-chevron {
 .server-form > button {
   width: fit-content;
   margin-top: 0.2rem;
+}
+.auth-move {
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
 }
 .auth-actions,
 .auth-server-switcher {
