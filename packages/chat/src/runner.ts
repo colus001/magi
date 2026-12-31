@@ -17,6 +17,7 @@ import {
   isExecutableProviderId,
   isJsonValue,
   isQuestionInput,
+  questionOptions,
   type BranchID,
   type ClaimRunResponse,
   type CompleteRunRequest,
@@ -1084,7 +1085,19 @@ export class ConversationRunner {
                 phase: "tools",
                 modelSteps,
                 toolCallCount,
-                question: { toolCallId: question.id, questions: question.input.questions },
+                question: {
+                  toolCallId: question.id,
+                  // Previously shipped clients require string choices to recognize a pending question.
+                  questions: question.input.questions.map((item) => {
+                    if (typeof item.options[0] === "string") return item
+                    const choices = questionOptions(item)
+                    return {
+                      ...item,
+                      options: choices.map(({ label }) => label),
+                      optionDescriptions: choices.map(({ description }) => description),
+                    }
+                  }),
+                },
               }
               return await pause("question", "action-required")
             }

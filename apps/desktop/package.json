@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@magi/desktop",
   "license": "AGPL-3.0-only",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Magi local-first personal chat desktop application",
   "homepage": "https://magi.bvlt.run",
   "author": "Magi contributors",

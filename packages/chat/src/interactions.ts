@@ -1,5 +1,12 @@
 import type { ToolDefinition } from "@magi/llm"
-import { isSuggestions, type JsonValue, type ResumeRunRequest, type RunRecord, type RunCheckpoint } from "./contracts"
+import {
+  isSuggestions,
+  questionOptions,
+  type JsonValue,
+  type ResumeRunRequest,
+  type RunRecord,
+  type RunCheckpoint,
+} from "./contracts"
 import { resumedMagiCheckpoint } from "./magi-state"
 import { prompt } from "./prompt"
 
@@ -17,12 +24,26 @@ export const questionTool: ToolDefinition.Input = {
         items: {
           type: "object",
           properties: {
+            header: { type: "string", minLength: 1, maxLength: 30 },
             text: { type: "string", minLength: 1, maxLength: 500 },
-            options: { type: "array", minItems: 2, maxItems: 6, items: option },
+            options: {
+              type: "array",
+              minItems: 2,
+              maxItems: 6,
+              items: {
+                type: "object",
+                properties: {
+                  label: option,
+                  description: { type: "string", minLength: 1, maxLength: 240 },
+                },
+                required: ["label", "description"],
+                additionalProperties: false,
+              },
+            },
             multiple: { type: "boolean" },
             recommended: { type: "integer", minimum: 0, maximum: 6 },
           },
-          required: ["text", "options", "multiple", "recommended"],
+          required: ["header", "text", "options", "multiple", "recommended"],
           additionalProperties: false,
         },
       },
@@ -80,9 +101,13 @@ export function resumedCheckpoint(run: RunRecord, input: ResumeRunRequest) {
           response.answers.length === 1 && response.answers[0]?.length === 1 && response.answers[0][0] === decision,
       )) ||
     pending.questions.length !== response.answers.length ||
-    pending.questions.some(({ multiple, options }, index) => {
+    pending.questions.some((question, index) => {
       const answer = response.answers[index]
-      return answer && ((!multiple && answer.length > 1) || answer.filter((item) => !options.includes(item)).length > 1)
+      const labels = questionOptions(question).map(({ label }) => label)
+      return (
+        answer &&
+        ((!question.multiple && answer.length > 1) || answer.filter((item) => !labels.includes(item)).length > 1)
+      )
     })
   )
     throw new QuestionResponseError("Answer the current questions before continuing")

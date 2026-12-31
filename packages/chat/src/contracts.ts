@@ -1,7 +1,7 @@
 export { supportedModelVariants } from "./variants"
 
 // Distributors of modified builds must point this offer at their matching source.
-export const magiSourceUrl = "https://github.com/colus001/magi/tree/desktop-v0.1.0"
+export const magiSourceUrl = "https://github.com/colus001/magi/tree/desktop-v0.1.1"
 
 const idAlphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 const idPattern = /^[0-9A-HJKMNP-TV-Z]{26}$/
@@ -816,14 +816,26 @@ export interface MessageRecord extends MessageTiming {
   readonly hidden?: boolean
 }
 
+export interface QuestionOption {
+  readonly label: string
+  readonly description: string
+}
+
 export interface ChatQuestion {
+  readonly header?: string
   readonly text: string
-  readonly options: readonly string[]
+  readonly options: readonly (string | QuestionOption)[]
+  readonly optionDescriptions?: readonly string[]
   readonly multiple: boolean
   readonly recommended: number
 }
 
 export type QuestionAnswers = readonly (readonly string[] | null)[]
+
+export const questionOptions = (question: ChatQuestion): readonly QuestionOption[] =>
+  question.options.map((option, index) =>
+    typeof option === "string" ? { label: option, description: question.optionDescriptions?.[index] ?? "" } : option,
+  )
 
 const choiceText = (value: unknown, limit: number): value is string =>
   typeof value === "string" && !!value.trim() && value.length <= limit
@@ -838,6 +850,27 @@ const choices = (value: unknown, min: number, max: number): value is string[] =>
 export const isSuggestions = (value: unknown): value is readonly string[] =>
   choices(value, 1, 3) && value.every((item) => !item.trim().startsWith("/"))
 
+function validOptions(value: unknown, descriptions: unknown): value is ChatQuestion["options"] {
+  if (!Array.isArray(value) || value.length < 2 || value.length > 6) return false
+  if (typeof value[0] === "string")
+    return (
+      choices(value, 2, 6) &&
+      (descriptions === undefined ||
+        (Array.isArray(descriptions) &&
+          descriptions.length === value.length &&
+          descriptions.every((item) => choiceText(item, 240))))
+    )
+  return (
+    descriptions === undefined &&
+    value.every((option) => isRecord(option) && choiceText(option.description, 240)) &&
+    choices(
+      value.map((option) => option.label),
+      2,
+      6,
+    )
+  )
+}
+
 export const isQuestionInput = (value: unknown): value is { questions: readonly ChatQuestion[] } =>
   isRecord(value) &&
   Array.isArray(value.questions) &&
@@ -846,8 +879,9 @@ export const isQuestionInput = (value: unknown): value is { questions: readonly 
   value.questions.every(
     (question) =>
       isRecord(question) &&
+      (question.header === undefined || choiceText(question.header, 30)) &&
       choiceText(question.text, 500) &&
-      choices(question.options, 2, 6) &&
+      validOptions(question.options, question.optionDescriptions) &&
       typeof question.multiple === "boolean" &&
       typeof question.recommended === "number" &&
       Number.isInteger(question.recommended) &&
