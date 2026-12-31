@@ -5,6 +5,9 @@
 .env.*
 **/.env
 **/.env.*
+**/.wrangler
+**/.dev.vars
+**/.dev.vars.*
 **/release
 **/.expo
 apps/mobile/ios

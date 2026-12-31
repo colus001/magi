@@ -36,6 +36,8 @@
     "MAGI_WEB_PREVIEW_PORT",
     "MAGI_WEB_ROOT",
     "MAGI_MOBILE_PORT",
+    "MAGI_SITE_PORT",
+    "MAGI_SITE_PREVIEW_PORT",
     "HOME",
     "LOCALAPPDATA",
     "USERPROFILE",
@@ -45,6 +47,12 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "@magi/site#build": {
+      "dependsOn": ["^build"],
+      "env": ["MAGI_SITE_SOURCE_REF"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/LICENSE", "$TURBO_ROOT$/licenses/Geist.txt"],
       "outputs": ["dist/**"]
     },
     "@magi/web#build": {

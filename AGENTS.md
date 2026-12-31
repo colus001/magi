@@ -42,6 +42,8 @@ Current registry:
 | `apps/web` development                              |          `3436` | `MAGI_WEB_PORT`                         |
 | `apps/web` preview                                  |          `3437` | `MAGI_WEB_PREVIEW_PORT`                 |
 | `apps/mobile` Metro development                     |          `3438` | `MAGI_MOBILE_PORT`                      |
+| `apps/site` development                             |          `3439` | `MAGI_SITE_PORT`                        |
+| `apps/site` preview                                 |          `3440` | `MAGI_SITE_PREVIEW_PORT`                |
 | `apps/local` HTTP/SSE API, including `apps/desktop` |          `4121` | `MAGI_API_PORT`                         |
 | `apps/cloud` HTTP/SSE API                           |          `4124` | `MAGI_CLOUD_PORT`, then platform `PORT` |
 | OpenAI OAuth callback                               |          `1455` | `MAGI_OPENAI_OAUTH_PORT`                |

@@ -49,6 +49,8 @@ overrides:
   "ws@8": 8.23.4
 
 catalog:
+  "@fontsource-variable/geist": 5.3.0
+  "@tailwindcss/vite": 4.3.3
   "@types/turndown": 5.0.6
   "@hono/node-server": 2.1.6
   "@types/node": 24.12.2
@@ -60,12 +62,15 @@ catalog:
   hono: 4.13.28
   htmlparser2: 10.0.0
   i18next: 27.1.1
+  lucide-react: 1.43.0
+  mdast-util-from-markdown: 2.0.3
   oxlint: 1.60.0
   pg: 8.16.3
   prettier: 3.6.2
   react: 19.2.8
   react-dom: 19.2.8
   react-i18next: 18.0.1
+  tailwindcss: 4.3.3
   tsup: 8.5.1
   tsx: 4.23.13
   turbo: 2.10.12

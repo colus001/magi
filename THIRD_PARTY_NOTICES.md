@@ -46,8 +46,10 @@ ordinary package dependencies remain governed by those dependencies.
 - `apps/web/src/components/ui` and related Tailwind variants include adaptations of
   shadcn/ui. Copyright (c) 2023 shadcn. [MIT notice](licenses/shadcn.txt).
 - [Geist](licenses/Geist.txt) is distributed under the SIL Open Font License 1.1.
-  [KaTeX](licenses/KaTeX.txt) is distributed under the MIT license. Web builds
+  [KaTeX](licenses/KaTeX.txt) is distributed under the MIT license. Web and site builds
   include Vite's third-party license inventory under `licenses/dependencies.txt`.
+- The site uses [Wrangler](https://github.com/cloudflare/workers-sdk) (MIT OR Apache-2.0)
+  as a development and deployment tool.
 
 ## Native distributions
 
