@@ -302,7 +302,7 @@ Claude while retaining messages, citations, attachments, and tool results.
 ### Public Cloud onboarding (2026-11-11)
 
 - The mobile first-connection screen recommends Magi Cloud at
-  `https://magi.bvlt.run`, with one explicit Continue action. Custom server
+  `https://cloud.magi.bvlt.run`, with one explicit Continue action. Custom server
   entry and simulator Device Hub access are under Use another server.
 - No recommended-server discovery, sign-in, or persistence occurs without a tap.
   Saved selections restore first; failed custom restoration never falls back to

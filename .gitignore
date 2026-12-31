@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 .turbo
+.wrangler
+.dev.vars
+.dev.vars.*
 coverage
 dist
 release

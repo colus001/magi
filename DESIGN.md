@@ -6,6 +6,14 @@ Magi is a lightweight personal AI agent that can run locally or on a selected cl
 
 Magi is not a coding agent. It focuses on general conversation, web research, webpage reading, and file analysis. Removing code execution, terminals, Git integration, and workspace management keeps both the local application and cloud service small.
 
+`apps/site` serves the introduction, downloads and guides at `https://magi.bvlt.run` through
+Cloudflare Workers Static Assets. Its sample
+conversations run entirely in the page, without authentication, application data or model
+requests. The hosted app and API share `https://cloud.magi.bvlt.run`; its root opens a
+new conversation. The site redirects only recognized legacy conversation and topic bookmarks
+to the new app, stripping query and fragment. It never proxies or redirects API, OAuth or
+discovery requests. The former app service worker retires its shell cache and unregisters.
+
 The product should work in two modes:
 
 - **Local-only:** Run without an account and keep conversations and files on the user's computer.
@@ -307,7 +315,7 @@ networking without enabling arbitrary insecure loads. Local Disconnect clears th
 saved selection without revoking Cloud sessions or cancelling server execution.
 
 The mobile first-connection screen recommends Magi Cloud at
-`https://magi.bvlt.run` as a public-service UI preset. Public service access
+`https://cloud.magi.bvlt.run` as a public-service UI preset. Public service access
 does not make conversations public; storage and execution remain account-scoped.
 Only an explicit Continue action starts discovery and sign-in. The recommendation
 is not saved or contacted when no selection exists, and is never used as a fallback

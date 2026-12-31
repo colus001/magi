@@ -64,9 +64,26 @@ pnpm dev:local     # Browser UI and local API
 pnpm dev:desktop   # Electron UI and its embedded local API
 pnpm dev:cloud     # Cloud API
 pnpm dev:web       # Vite web UI only
+pnpm dev:site      # Product site only (http://127.0.0.1:3439)
 pnpm dev:server    # Local API only
 pnpm dev:mobile    # Local API + web connection UI + Expo + iOS simulator
 ```
+
+The standalone product site in `apps/site` uses scripted example conversations and
+links to the hosted web app. Run `pnpm build --filter=@magi/site...` to generate
+`apps/site/dist` for a static host. `MAGI_SITE_PORT` overrides the development port;
+`pnpm --filter @magi/site preview` uses `MAGI_SITE_PREVIEW_PORT` (default `3440`).
+For publication, build from a clean, published tag with `MAGI_SITE_SOURCE_REF` set to
+that tag so the footer offers matching site source. Verify the separate desktop tag and
+installer names in `apps/site/src/release.ts` against the published GitHub release.
+See the [Cloudflare Workers deployment and Cloud migration checklist](docs/site-deployment.md)
+before assigning the product domain.
+
+The guide starts at `/docs/` (English), `/docs/ko/`, `/docs/ja/` and `/docs/zh-Hans/`.
+Each language has a Markdown file under `apps/site/docs`. Keep top-level chapters in the
+order of `apps/site/src/docs/paths.ts` and second-level sections aligned across translations.
+The build renders a directory with `index.html` for each chapter. Serve directory indexes
+and preserve trailing slashes. Search runs inside the browser.
 
 `dev:local`, `dev:desktop`, and `dev:mobile` open the same local data directory. Run only
 one of them at a time. Desktop development loads the Vite server for HMR while
@@ -697,7 +714,7 @@ closed when required database, encryption, attachment, origin, or Firebase setti
 are missing. `MAGI_CLOUD_MAX_RUNTIMES` defaults to 16 and idle owner runtimes expire
 after 900 seconds; active runs and SSE connections are not evicted.
 
-The official deployment uses `MAGI_CLOUD_ORIGIN=https://magi.bvlt.run`. When changing
+The target official deployment uses `MAGI_CLOUD_ORIGIN=https://cloud.magi.bvlt.run`. When changing
 its domain, add the new hostname to Firebase Authentication's Authorized domains
 before switching traffic. Keep the Firebase project and hosted `authDomain`, database
 and schema, attachment volume, and credential encryption key unchanged. Verify that

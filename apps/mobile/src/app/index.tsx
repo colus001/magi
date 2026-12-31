@@ -8,7 +8,7 @@ import { NativeChat } from "../native-chat"
 import { ServerConnectionError } from "../server-connection"
 import { GlassSurface, Icon, ui, useMobileTheme } from "../ui"
 import { LanguageButton } from "../language"
-import { publicCloudOrigin } from "../server-presets"
+import { previousCloudOrigin, publicCloudOrigin } from "@magi/client/server-presets"
 import { useConnection } from "../connection-context"
 import { SettingsAction, SettingsNote } from "../settings-controls"
 
@@ -67,6 +67,18 @@ export default function HomeScreen() {
           </Text>
           {state.savedOrigin ? <SettingsNote>{state.savedOrigin}</SettingsNote> : null}
           <SettingsNote error>{statusText(authMessage(error))}</SettingsNote>
+          {state.savedOrigin === previousCloudOrigin && (
+            <>
+              <SettingsNote>
+                {t("Magi Cloud has moved. Sign in again at {{origin}}.", { origin: publicCloudOrigin })}
+              </SettingsNote>
+              <SettingsAction
+                label={t("Continue with Magi Cloud")}
+                disabled={busy}
+                onPress={() => void connect(publicCloudOrigin)}
+              />
+            </>
+          )}
           {busy ? <ActivityIndicator accessibilityLabel={t("Connecting to server")} color={theme.accent} /> : null}
           <SettingsAction
             label={t(needsSignIn ? "Sign in" : "Try again")}

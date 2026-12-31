@@ -5477,6 +5477,10 @@ details.assistant-activity[open] .assistant-activity-chevron {
   width: fit-content;
   margin-top: 0.2rem;
 }
+.auth-move {
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
 .auth-actions,
 .auth-server-switcher {
   display: flex;
