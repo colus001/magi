@@ -1,6 +1,7 @@
 import {
   isQuestionInput,
   isSuggestions,
+  questionOption,
   type ChatQuestion,
   type QuestionAnswers,
   type RunRecord,
@@ -32,14 +33,15 @@ export function latestSuggestions(transcript: readonly TranscriptMessage[]) {
 export interface QuestionDraft {
   readonly selected: readonly string[]
   readonly custom: string
+  readonly customOn: boolean
   readonly delegated: boolean
 }
 
-export const emptyAnswer = (): QuestionDraft => ({ selected: [], custom: "", delegated: false })
+export const emptyAnswer = (): QuestionDraft => ({ selected: [], custom: "", customOn: false, delegated: false })
 
 export function chooseAnswer(question: ChatQuestion, draft: QuestionDraft, option: string | null): QuestionDraft {
-  if (option === null) return { ...emptyAnswer(), delegated: true }
-  if (!question.multiple) return { ...emptyAnswer(), selected: [option] }
+  if (option === null) return { ...emptyAnswer(), custom: draft.custom, delegated: !draft.delegated }
+  if (!question.multiple) return { ...emptyAnswer(), custom: draft.custom, selected: [option] }
   return {
     ...draft,
     delegated: false,
@@ -50,12 +52,41 @@ export function chooseAnswer(question: ChatQuestion, draft: QuestionDraft, optio
 }
 
 export function writeAnswer(question: ChatQuestion, draft: QuestionDraft, custom: string): QuestionDraft {
-  return { selected: question.multiple ? draft.selected : [], custom, delegated: false }
+  return { selected: question.multiple ? draft.selected : [], custom, customOn: true, delegated: false }
 }
 
+export function toggleCustom(question: ChatQuestion, draft: QuestionDraft): QuestionDraft {
+  return draft.customOn && question.multiple
+    ? { ...draft, customOn: false }
+    : writeAnswer(question, draft, draft.custom)
+}
+
+function answer({ delegated, selected, custom, customOn }: QuestionDraft) {
+  if (delegated) return null
+  return customOn && custom.trim() ? [...new Set([...selected, custom.trim()])] : selected
+}
+
+const answered = (draft: QuestionDraft) =>
+  draft.delegated || draft.selected.length > 0 || (draft.customOn && !!draft.custom.trim())
+
 export function questionAnswers(drafts: readonly QuestionDraft[]): QuestionAnswers | undefined {
-  const answers = drafts.map(({ delegated, selected, custom }) =>
-    delegated ? null : [...new Set([...selected, custom.trim()].filter(Boolean))],
-  )
-  return answers.every((answer) => answer === null || answer.length) ? answers : undefined
+  return drafts.every(answered) ? drafts.map(answer) : undefined
+}
+
+export function questionStep(questions: readonly ChatQuestion[], drafts: readonly QuestionDraft[], index: number) {
+  const question = questions[index]!
+  const draft = drafts[index]!
+  const progress = drafts.map(answered)
+  const last = index === drafts.length - 1
+  const missing = progress.indexOf(false)
+  return {
+    question,
+    draft,
+    progress,
+    options: question.options.map(questionOption),
+    next: last ? missing : index + 1,
+    submit: last && (missing === -1 || missing === index),
+    answers: questionAnswers(drafts),
+    edit: (value: QuestionDraft) => drafts.map((item, i) => (i === index ? value : item)),
+  }
 }

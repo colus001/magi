@@ -216,8 +216,26 @@ const fixture = createServer(async (req, res) => {
               name: "question",
               args: {
                 questions: [
-                  { text: "Which city?", options: ["Busan", "Seoul"], multiple: false, recommended: 1 },
-                  { text: "What interests you?", options: ["Museums", "Food"], multiple: true, recommended: 0 },
+                  {
+                    header: "Destination",
+                    text: "Which city?",
+                    options: [
+                      { label: "Busan", description: "Explore the coast and seafood markets." },
+                      { label: "Seoul", description: "Visit palaces and lively neighborhoods." },
+                    ],
+                    multiple: false,
+                    recommended: 1,
+                  },
+                  {
+                    header: "Interests",
+                    text: "What interests you?",
+                    options: [
+                      { label: "Museums", description: "Discover local history." },
+                      { label: "Food", description: "Try regional specialties." },
+                    ],
+                    multiple: true,
+                    recommended: 0,
+                  },
                 ].slice(0, body.includes("single interactive travel fixture") ? 1 : 2),
               },
             },

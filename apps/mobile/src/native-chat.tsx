@@ -494,6 +494,16 @@ function ConversationPane({
   const run = activeMainRun(conversation.snapshot)
   const paused = latestPausedMainRun(conversation.snapshot)
   const question = pendingQuestion(paused)
+  const questionForm = question && paused && (
+    <ChatQuestionForm
+      key={`${paused.id}:${question.toolCallId}`}
+      questions={question.questions}
+      approval={question.approval}
+      busy={conversation.answering}
+      onAnswer={(answers) => void view.respond(question.toolCallId, answers)}
+      onCancel={() => void view.respond(question.toolCallId)}
+    />
+  )
   const suggestions =
     !run && !paused && !conversation.pending && model && !draft.text && !draft.attachments?.length
       ? latestSuggestions(transcript)
@@ -545,15 +555,8 @@ function ConversationPane({
             fillViewport()
           }}
           ListFooterComponent={
-            question ? (
-              <ChatQuestionForm
-                key={`${paused!.id}:${question.toolCallId}`}
-                questions={question.questions}
-                approval={question.approval}
-                busy={conversation.answering}
-                onAnswer={(answers) => void view.respond(question.toolCallId, answers)}
-                onCancel={() => void view.respond(question.toolCallId)}
-              />
+            question?.approval ? (
+              questionForm
             ) : suggestions.length ? (
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                 {suggestions.map((text) => (
@@ -719,6 +722,7 @@ function ConversationPane({
           {t("Saved model unavailable. Next response uses {{model}}.", { model: model.label })}
         </Text>
       ) : null}
+      {!question?.approval && questionForm}
       {!question && (
         <ChatComposer
           text={draft.text}

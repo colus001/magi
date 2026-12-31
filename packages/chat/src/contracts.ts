@@ -816,14 +816,24 @@ export interface MessageRecord extends MessageTiming {
   readonly hidden?: boolean
 }
 
+export interface QuestionOption {
+  readonly label: string
+  readonly description: string
+}
+
 export interface ChatQuestion {
+  readonly header?: string
   readonly text: string
-  readonly options: readonly string[]
+  readonly options: readonly (string | QuestionOption)[]
   readonly multiple: boolean
   readonly recommended: number
 }
 
 export type QuestionAnswers = readonly (readonly string[] | null)[]
+
+// Older checkpoints and approval requests store just the label.
+export const questionOption = (option: string | QuestionOption): QuestionOption =>
+  typeof option === "string" ? { label: option, description: "" } : option
 
 const choiceText = (value: unknown, limit: number): value is string =>
   typeof value === "string" && !!value.trim() && value.length <= limit
@@ -838,6 +848,19 @@ const choices = (value: unknown, min: number, max: number): value is string[] =>
 export const isSuggestions = (value: unknown): value is readonly string[] =>
   choices(value, 1, 3) && value.every((item) => !item.trim().startsWith("/"))
 
+function questionOptions(value: unknown): value is ChatQuestion["options"] {
+  if (!Array.isArray(value) || value.length < 2 || value.length > 6) return false
+  if (typeof value[0] === "string") return choices(value, 2, 6)
+  return (
+    value.every((option) => isRecord(option) && choiceText(option.description, 240)) &&
+    choices(
+      value.map((option) => option.label),
+      2,
+      6,
+    )
+  )
+}
+
 export const isQuestionInput = (value: unknown): value is { questions: readonly ChatQuestion[] } =>
   isRecord(value) &&
   Array.isArray(value.questions) &&
@@ -846,8 +869,9 @@ export const isQuestionInput = (value: unknown): value is { questions: readonly 
   value.questions.every(
     (question) =>
       isRecord(question) &&
+      (question.header === undefined || choiceText(question.header, 30)) &&
       choiceText(question.text, 500) &&
-      choices(question.options, 2, 6) &&
+      questionOptions(question.options) &&
       typeof question.multiple === "boolean" &&
       typeof question.recommended === "number" &&
       Number.isInteger(question.recommended) &&
