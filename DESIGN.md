@@ -427,7 +427,10 @@ storage, window state, and caches remain separate from local conversations and c
 Desktop releases are independent of Cloud deployments. A `desktop-vX.Y.Z` tag on a commit in `main` must
 match the desktop package version. Native builds for macOS arm64 and x64, Windows x64 and Linux x64
 must pass their package smoke tests before publishing together to GitHub Releases.
-Signing credentials stay in the relevant build job. The installed client has no GitHub credential or automatic update channel.
+Only macOS release jobs on `desktop-v*` tags select the `macos-release` environment.
+They require Developer ID signing, notarization and stapled tickets for the app
+and DMG. PR builds use ad hoc signing. macOS signing credentials are scoped to
+the packaging step. The installed client has no GitHub credential or automatic update channel.
 
 Magi is licensed under AGPL-3.0-only. Web, desktop and mobile settings offer the versioned
 Corresponding Source, including the server and build scripts, without authentication. Modified
