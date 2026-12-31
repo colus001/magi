@@ -10,6 +10,7 @@ export const topics = [
   "mcp",
   "devices",
   "self-hosting",
+  "agent-setup",
   "privacy",
   "troubleshooting",
 ] as const

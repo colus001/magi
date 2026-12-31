@@ -4,6 +4,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Bot,
   Brain,
   ChevronRight,
   CircleHelp,
@@ -39,6 +40,7 @@ const icons = {
   mcp: Plug,
   devices: MonitorSmartphone,
   "self-hosting": Server,
+  "agent-setup": Bot,
   privacy: ShieldCheck,
   troubleshooting: CircleHelp,
 }
