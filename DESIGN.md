@@ -395,6 +395,12 @@ This mode continues to use the same data and credentials without Firebase or Pos
 All reachable clients share the same personal server authority; access control belongs
 to the chosen private network or authenticating proxy. The host must remain running.
 
+The default `compose.yaml` builds the personal target. It publishes only on host
+loopback, with a dedicated volume for the complete local data directory, separate
+from Desktop. The default Dockerfile target and `compose.cloud.yaml` remain Cloud.
+Installation prompts in the documentation are for external agents; Magi does not
+execute setup commands.
+
 `MAGI_API_HOST` selects the listener. `MAGI_LOCAL_ORIGIN` optionally declares the exact
 browser-facing HTTP(S) origin and adds its hostname and browser Origin to the trusted
 sets. `MAGI_LOCAL_ALLOWED_HOSTS` adds exact hostnames/IPs, while
