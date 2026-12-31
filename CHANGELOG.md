@@ -6,6 +6,9 @@
   choices, add a custom answer and submit the whole set together.
 - Add short option labels and descriptions while keeping pending questions
   answerable from previous clients.
+- Move Magi Cloud to `https://cloud.magi.bvlt.run`. Select the new address and
+  sign in with the same account to reconnect. Local data stays on your device.
+- Add the product site and searchable guides in four languages at `https://magi.bvlt.run`.
 - Update transitive build dependencies `ws` and `js-yaml` for security fixes.
 
 ## 0.1.0 — first public preview

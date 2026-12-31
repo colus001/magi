@@ -1,6 +1,6 @@
 export const repository = "https://github.com/colus001/magi"
 export const webApp = "https://cloud.magi.bvlt.run/"
-export const version = "0.1.0"
+export const version = "0.1.1"
 const tag = `desktop-v${version}`
 export const release = `${repository}/releases/tag/${tag}`
 export const desktopSource = `${repository}/tree/${tag}`
