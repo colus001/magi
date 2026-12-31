@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 — 2026-12-31
+
+- Show one question at a time in the composer on web, desktop and iOS. Review
+  choices, add a custom answer and submit the whole set together.
+- Add short option labels and descriptions while keeping pending questions
+  answerable from previous clients.
+
 ## 0.1.0 — first public preview
 
 - Released the local, Cloud, web, desktop and native iOS sources under AGPL-3.0-only.

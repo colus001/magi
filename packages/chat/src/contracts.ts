@@ -1,7 +1,7 @@
 export { supportedModelVariants } from "./variants"
 
 // Distributors of modified builds must point this offer at their matching source.
-export const magiSourceUrl = "https://github.com/colus001/magi/tree/desktop-v0.1.0"
+export const magiSourceUrl = "https://github.com/colus001/magi/tree/desktop-v0.1.1"
 
 const idAlphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 const idPattern = /^[0-9A-HJKMNP-TV-Z]{26}$/
