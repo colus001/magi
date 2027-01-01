@@ -1,5 +1,5 @@
-import { webApp } from "./src/release"
-import { download } from "./downloads"
+import { webApp } from "./src/release.ts"
+import { download } from "./downloads.ts"
 
 // Static assets take precedence. Only the former app's bookmarkable routes can move.
 const id = "[0-9A-HJKMNP-TV-Z]{26}"

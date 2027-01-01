@@ -78,7 +78,9 @@ async function currentRelease() {
   // only need the public file, even when their shared anonymous quota is exhausted.
   try {
     const response = await fetch(catalog, {
-      redirect: "error",
+      // Workers supports manual redirects without the fetch_redirect_error flag.
+      // A redirect fails the response.ok check without contacting its destination.
+      redirect: "manual",
       signal: AbortSignal.timeout(5000),
     })
     if (!response.ok) return previous?.data

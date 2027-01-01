@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig, type Connect } from "vite"
-import worker from "./worker"
+import worker from "./worker.ts"
 
 // Vite serves the static site without Cloudflare's Worker routing.
 function downloads({ middlewares }: { middlewares: Connect.Server }) {

@@ -91,12 +91,21 @@ test("fixed URLs and release metadata share one five-minute cache and never rela
   expect(github).toHaveBeenCalledTimes(1)
   const [url, init] = github.mock.calls[0]
   expect(url).toBe("https://raw.githubusercontent.com/colus001/magi/desktop-downloads/latest.json")
+  expect(init.redirect).toBe("manual")
   expect(new Headers(init.headers).has("Cookie")).toBe(false)
   vi.setSystemTime(Date.now() + 300_000)
   github.mockResolvedValueOnce(new Response(null, { status: 403 }))
   expect(await (await request("latest.json")).json()).toMatchObject({ version: "1.2.3" })
   github.mockResolvedValueOnce(Response.json(selectRelease([build("1.2.4")])))
   expect(await (await request("latest.json")).json()).toMatchObject({ version: "1.2.4" })
+})
+
+test("never forwards a catalog redirect to the visitor", async () => {
+  const github = vi.fn(async () => Response.redirect("https://example.org/untrusted"))
+  vi.stubGlobal("fetch", github)
+  const response = await request("mac-arm64")
+  expect(response.headers.get("location")).toBe(`${repository}/releases#`)
+  expect(github).toHaveBeenCalledTimes(1)
 })
 
 test("invalid catalog versions cannot control redirect paths and a withdrawn release has no metadata", async () => {
