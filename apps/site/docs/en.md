@@ -158,7 +158,7 @@ To see the same conversations on two devices, match both the server address and 
 
 On the [download page](#download), choose Apple Silicon or Intel based on About This Mac. Use the x64 installer for Windows. On Linux x64, make the AppImage executable or install the Debian package.
 
-Preview builds lack macOS notarization and Windows signing. Your system may block installation. Review signing details and SHA256SUMS on the [release page](https://github.com/colus001/magi/releases).
+Starting with 0.1.2, both Mac builds are signed with Developer ID and notarized by Apple. Windows may block unsigned installers. Find your version on [GitHub Releases](https://github.com/colus001/magi/releases), check its signing status and compare the file's SHA-256 digest with `SHA256SUMS`.
 
 ## Continue on your phone
 

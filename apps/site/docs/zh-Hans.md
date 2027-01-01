@@ -158,7 +158,7 @@
 
 在[下载页](#download)，Mac 用户根据“关于本机”中的芯片选择 Apple Silicon 或 Intel。Windows 使用 x64 安装程序。Linux x64 可为 AppImage 添加执行权限或安装 Debian 软件包。
 
-预发布版本未经 macOS 公证，Windows 版未签名，系统可能阻止安装。请查看[发行页面](https://github.com/colus001/magi/releases)的签名说明和 SHA256SUMS。
+从 0.1.2 起，两个 Mac 版本均已通过 Developer ID 签名和 Apple 公证。Windows 可能会阻止未签名的安装程序。请在 [GitHub Releases](https://github.com/colus001/magi/releases) 中查看对应版本的签名状态，并将文件的 SHA-256 值与 `SHA256SUMS` 进行比对。
 
 ## 在手机上继续
 

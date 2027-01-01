@@ -1,7 +1,24 @@
 import { readFileSync } from "node:fs"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
+import { defineConfig, type Connect } from "vite"
+import worker from "./worker"
+
+// Vite serves the static site without Cloudflare's Worker routing.
+function downloads({ middlewares }: { middlewares: Connect.Server }) {
+  middlewares.use(async (req, res, next) => {
+    if (!req.url?.startsWith("/download/")) return next()
+    try {
+      const request = new Request(`http://localhost${req.url}`, { method: req.method })
+      if (req.headers.authorization) request.headers.set("Authorization", req.headers.authorization)
+      const response = await worker.fetch(request)
+      res.writeHead(response.status, Object.fromEntries(response.headers))
+      res.end(await response.text())
+    } catch (error) {
+      next(error)
+    }
+  })
+}
 
 export default defineConfig({
   base: "./",
@@ -12,6 +29,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    { name: "desktop-downloads", configureServer: downloads, configurePreviewServer: downloads },
     {
       name: "docs-development-routes",
       configureServer(server) {
