@@ -25,11 +25,16 @@ The site and the downloadable desktop app have independent source tags.
 
 ## Desktop downloads
 
-Publishing a desktop release needs no site deployment. The Worker reads the public
-GitHub releases list, ignores drafts and unrelated tags, and requires all seven
+Publishing a desktop release needs no site deployment. **Refresh desktop downloads**
+reads the GitHub releases list after a successful desktop workflow or a manual
+release change. It ignores drafts and unrelated tags, and requires all seven
 installers plus `SHA256SUMS`. The highest stable desktop version wins; until there
 is one, the highest complete preview wins. Keep the per-platform signing lines
 in `.github/workflows/desktop.yml` in sync with `apps/site/downloads.ts`.
+The workflow writes only `latest.json` on the independent `desktop-downloads`
+branch. The Worker reads this public file without GitHub API credentials.
+Run **Refresh desktop downloads** on `main` to rebuild it after an asset-only
+change or a failed update. Never commit application code to that branch.
 
 Check `/download/latest.json`, then compare the `Location` headers for
 `/download/{mac-arm64,mac-x64,mac-arm64.zip,mac-x64.zip,windows,linux,debian}`

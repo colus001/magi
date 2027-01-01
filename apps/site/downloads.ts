@@ -1,4 +1,12 @@
-import { checksums, desktopSource, latest, release, repository, type DesktopRelease } from "./src/release"
+import {
+  checksums,
+  desktopSource,
+  isDesktopRelease,
+  latest,
+  release,
+  repository,
+  type DesktopRelease,
+} from "./src/release.ts"
 
 const files = new Map([
   ["/download/mac-arm64", "mac-arm64.dmg"],
@@ -57,8 +65,8 @@ export function selectRelease(items: unknown): DesktopRelease | undefined {
     .sort((a, b) => Number(a.prerelease) - Number(b.prerelease) || versionOrder.compare(b.version, a.version))[0]
 }
 
-const api = "https://api.github.com/repos/colus001/magi/releases"
-const cacheKey = "https://magi.bvlt.run/download/latest.json"
+const catalog = "https://raw.githubusercontent.com/colus001/magi/desktop-downloads/latest.json"
+const cacheKey = `https://magi.bvlt.run${latest}`
 
 async function currentRelease() {
   const cache = await globalThis.caches?.open("desktop-releases-v1").catch(() => undefined)
@@ -66,28 +74,23 @@ async function currentRelease() {
   const previous: { checked: number; data: DesktopRelease } | undefined = await cached?.json()
   if (previous && Date.now() - previous.checked < 300_000) return previous.data
 
-  const signal = AbortSignal.timeout(5000)
-  async function github(path: string): Promise<unknown> {
-    const response = await fetch(api + path, {
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "magi-site" },
-      redirect: "error",
-      signal,
-    })
-    if (path === "/latest" && response.status === 404) return
-    if (!response.ok) throw new Error("Release lookup failed")
-    return response.json()
-  }
+  // GitHub Actions publishes the catalog with its own API quota. Edge locations
+  // only need the public file, even when their shared anonymous quota is exhausted.
   try {
-    const items = await github("?per_page=100")
-    let data = selectRelease(items)
-    // A long run of previews can push the last stable build off the first page.
-    if (Array.isArray(items) && items.length === 100 && (!data || data.prerelease)) {
-      const stable = desktopRelease(await github("/latest"))
-      if (stable && !stable.prerelease) data = stable
+    const response = await fetch(catalog, {
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+    })
+    if (!response.ok) return previous?.data
+    const data: unknown = await response.json()
+    if (data === null) {
+      await cache?.delete(cacheKey)
+      return
     }
-    if (!data) return
+    if (!isDesktopRelease(data)) return previous?.data
+    const age = Math.max(0, Number(response.headers.get("Age")) || 0)
     const entry = Response.json(
-      { checked: Date.now(), data },
+      { checked: Date.now() - age * 1000, data },
       { headers: { "Cache-Control": "public, max-age=86400" } },
     )
     await cache?.put(cacheKey, entry).catch(() => {})
