@@ -2,7 +2,7 @@ import { locales } from "@magi/i18n"
 import { renderToString } from "react-dom/server"
 import { expect, test } from "vitest"
 import { copy } from "@magi/i18n/site"
-import { desktopOS, desktopSource, installers, release, webApp } from "./release"
+import { checksums, desktopOS, desktopSource, installers, release, webApp } from "./release"
 import { Site } from "./site"
 import { guidePath } from "./docs/paths"
 
@@ -14,6 +14,8 @@ test.each(locales)("renders the %s site and example conversations without a brow
   expect(page).toContain(text.second)
   expect(page).toContain(`href="${webApp}"`)
   expect(page).toContain(`href="${release}"`)
+  expect(page).toContain(`href="${checksums}"`)
+  expect(page).not.toContain("desktop-v")
   expect(page).toContain(`href="${desktopSource}"`)
   expect(page).toContain(`href="${source}"`)
   expect(page).toContain(`href="./${guidePath(locale)}"`)
