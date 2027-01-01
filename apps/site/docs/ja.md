@@ -158,7 +158,13 @@ MCP を通じて会話から外部サービスのツールを使えます。引�
 
 [ダウンロード](#download) で、Mac は「この Mac について」のチップに合わせて Apple Silicon か Intel を選びます。Windows は x64 版、Linux x64 は実行権限を付けた AppImage または Debian パッケージを使います。
 
-0.1.2 以降、両方の Mac 版は Developer ID で署名し、Apple の公証を取得しています。Windows では未署名のインストーラーがブロックされる場合があります。[GitHub Releases](https://github.com/colus001/magi/releases) で該当バージョンの署名状況を確認し、ファイルの SHA-256 値を `SHA256SUMS` と照合してください。
+## インストールできないときは
+
+- **macOS で Magi が開かない。** Apple メニューの「この Mac について」でチップまたはプロセッサを確認します。Apple M シリーズなら Apple Silicon 版、Intel なら Intel 版の DMG を開き、Magi を「アプリケーション」フォルダに移してから起動します。破損の警告が出たらファイルを削除し、[公式サイト](#download)からダウンロードし直してください。
+- **Windows SmartScreen がインストールをブロックする。** インストールをキャンセルします。PowerShell で `Get-FileHash` の後に半角スペースを入れ、インストーラーをウィンドウにドラッグして Enter を押します。[GitHub の該当バージョン](https://github.com/colus001/magi/releases)の `SHA256SUMS` で同じファイル名を探し、表示された SHA-256 値と異なる場合はインストーラーを削除してください。
+- **Linux で AppImage の実行権限がない。** ファイルを右クリックし、「プロパティ」→「権限」でプログラムとしての実行を許可します。Debian x64 で FUSE エラーが出る場合は DEB パッケージをインストールしてください。
+
+セキュリティ警告が続く場合は保護機能を有効にしたまま、[ウェブ版の Magi](https://cloud.magi.bvlt.run/) をご利用ください。職場や学校の端末では管理者にインストールを依頼してください。
 
 ## スマートフォンで続ける
 

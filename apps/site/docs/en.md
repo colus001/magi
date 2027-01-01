@@ -158,7 +158,13 @@ To see the same conversations on two devices, match both the server address and 
 
 On the [download page](#download), choose Apple Silicon or Intel based on About This Mac. Use the x64 installer for Windows. On Linux x64, make the AppImage executable or install the Debian package.
 
-Starting with 0.1.2, both Mac builds are signed with Developer ID and notarized by Apple. Windows may block unsigned installers. Find your version on [GitHub Releases](https://github.com/colus001/magi/releases), check its signing status and compare the file's SHA-256 digest with `SHA256SUMS`.
+## Trouble installing?
+
+- **macOS can’t open Magi.** Check the chip or processor under **Apple menu → About This Mac**. Choose the Apple Silicon DMG for an Apple M-series chip or the Intel DMG for an Intel processor. Open the DMG and drag Magi to **Applications** before launching it. If macOS says the file is damaged, delete it and [download a fresh copy](#download).
+- **Windows SmartScreen blocks the installer.** Cancel the installation. In PowerShell, type `Get-FileHash` followed by a space, drag the installer into the window and press Enter. Compare the SHA-256 result with the entry for the same filename in `SHA256SUMS` on [your version’s GitHub release](https://github.com/colus001/magi/releases). Delete the installer if the values differ.
+- **Linux reports “Permission denied” for the AppImage.** Right-click the file, open **Properties → Permissions** and allow it to run as a program. If you see a FUSE error on Debian x64, install the DEB package.
+
+If a security warning persists, leave protections on and [use Magi on the web](https://cloud.magi.bvlt.run/). On a work or school device, ask your administrator to install Magi.
 
 ## Continue on your phone
 

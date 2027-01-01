@@ -39,6 +39,12 @@ test.each(locales)("renders all %s topics at their own static paths", (locale) =
   }
 })
 
+test.each(locales)("covers each platform in the %s installation help linked from downloads", (locale) => {
+  const help = load(locale).find(({ topic }) => topic === "devices")!.sections[1]
+  expect(help.title).toBe(copy(locale).installHelp)
+  for (const term of ["macOS", "SmartScreen", "SHA256SUMS", "AppImage", "FUSE"]) expect(help.plain).toContain(term)
+})
+
 test.each(locales)("keeps %s setup commands in sync and agent prompts separately copyable", (locale) => {
   const chapters = load(locale)
   const commands = (guide: typeof chapters) =>
