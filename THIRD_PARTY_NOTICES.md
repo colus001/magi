@@ -82,7 +82,7 @@ includes its native binding. You may replace or rebuild the shared libraries and
 debug modifications under the applicable licenses. Rebuild Magi with your
 replacement libraries and your own signing identity when required by the OS.
 
-Source downloads for the covered native libraries in the 0.1.0 and 0.1.1 desktop builds:
+Source downloads for the covered native libraries in the 0.1.0, 0.1.1 and 0.1.2 desktop builds:
 
 - [libvips 8.18.8](https://github.com/libvips/libvips/releases/download/v8.18.8/vips-8.18.8.tar.xz)
 - [GLib 2.91.0](https://download.gnome.org/sources/glib/2.91/glib-2.91.0.tar.xz)
