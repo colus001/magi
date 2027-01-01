@@ -1,12 +1,12 @@
 # Magi
 
-[English](README.md) · [설치 파일](https://github.com/colus001/magi/releases) · [보안 제보](SECURITY.md)
+[English](README.md) · [설치 파일](https://magi.bvlt.run/#download) · [보안 제보](SECURITY.md)
 
 Magi는 같은 대화에서 AI 모델을 바꿔 쓸 수 있는 개인용 채팅 앱입니다. 컴퓨터에서 계정 없이 시작하거나 원하는 Magi 클라우드 서버에 연결하세요.
 
 ## 설치
 
-macOS는 Apple Silicon(`mac-arm64`) 또는 Intel(`mac-x64`) DMG, Windows는 x64 EXE, Linux는 x64 AppImage 또는 Debian 패키지를 선택하세요. 릴리스의 `SHA256SUMS`와 서명 상태를 확인하세요. 미공증·미서명 시험판은 운영체제가 차단할 수 있습니다. iOS는 [Expo 개발 안내](apps/mobile/README.md)를 제공합니다.
+macOS는 Apple Silicon(`mac-arm64`) 또는 Intel(`mac-x64`) DMG, Windows는 x64 EXE, Linux는 x64 AppImage 또는 Debian 패키지를 선택하세요. 0.1.2부터 macOS는 Developer ID 서명과 Apple 공증을 마친 파일을 제공합니다. Windows는 서명되지 않은 설치 파일을 차단할 수 있습니다. [릴리스](https://github.com/colus001/magi/releases)에서 해당 버전의 `SHA256SUMS`와 서명 상태를 확인하세요. iOS는 [Expo 개발 안내](apps/mobile/README.md)를 제공합니다.
 
 ## 소스로 실행
 

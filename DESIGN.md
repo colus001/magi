@@ -13,6 +13,10 @@ requests. The hosted app and API share `https://cloud.magi.bvlt.run`; its root o
 new conversation. The site redirects only recognized legacy conversation and topic bookmarks
 to the new app, stripping query and fragment. It never proxies or redirects API, OAuth or
 discovery requests. The former app service worker retires its shell cache and unregisters.
+The site's `/download/` routes use public GitHub release metadata, refreshed every five minutes.
+They prefer the highest complete stable `desktop-vX.Y.Z` release, falling back to a complete
+preview when needed. Installer, checksums, release notes and desktop source links resolve to
+that release. Only fixed GitHub destinations are allowed. Site source stays pinned to its own tag.
 
 The product should work in two modes:
 

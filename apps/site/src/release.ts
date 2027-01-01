@@ -1,19 +1,41 @@
 export const repository = "https://github.com/colus001/magi"
 export const webApp = "https://cloud.magi.bvlt.run/"
-export const version = "0.1.1"
-const tag = `desktop-v${version}`
-export const release = `${repository}/releases/tag/${tag}`
-export const desktopSource = `${repository}/tree/${tag}`
-const asset = (suffix: string) => `${repository}/releases/download/${tag}/Magi-${version}-${suffix}`
+export type DesktopRelease = {
+  version: string
+  prerelease: boolean
+  macNotarized: boolean | null
+  windowsSigned: boolean | null
+}
+
+export function isDesktopRelease(value: unknown): value is DesktopRelease {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "version" in value &&
+    typeof value.version === "string" &&
+    /^\d+\.\d+\.\d+$/.test(value.version) &&
+    "prerelease" in value &&
+    typeof value.prerelease === "boolean" &&
+    "macNotarized" in value &&
+    (typeof value.macNotarized === "boolean" || value.macNotarized === null) &&
+    "windowsSigned" in value &&
+    (typeof value.windowsSigned === "boolean" || value.windowsSigned === null)
+  )
+}
+
+export const release = "/download/release"
+export const desktopSource = "/download/source"
+export const checksums = "/download/checksums"
+export const latest = "/download/latest.json"
 export const installers = {
   macOS: [
-    { label: "Apple Silicon · DMG", url: asset("mac-arm64.dmg") },
-    { label: "Intel · DMG", url: asset("mac-x64.dmg") },
+    { label: "Apple Silicon · DMG", url: "/download/mac-arm64" },
+    { label: "Intel · DMG", url: "/download/mac-x64" },
   ],
-  Windows: [{ label: "x64 · EXE", url: asset("win-x64.exe") }],
+  Windows: [{ label: "x64 · EXE", url: "/download/windows" }],
   Linux: [
-    { label: "x64 · AppImage", url: asset("linux-x86_64.AppImage") },
-    { label: "Debian x64 · DEB", url: asset("linux-amd64.deb") },
+    { label: "x64 · AppImage", url: "/download/linux" },
+    { label: "Debian x64 · DEB", url: "/download/debian" },
   ],
 }
 

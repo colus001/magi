@@ -21,16 +21,16 @@ test("the site owns only the former hostname and serves static files first witho
 
 test.each([`/s/${id}`, `/t/${id}`, `/s/${id}/research/${id}`, `/s/${id}/magi/${id}`])(
   "moves only the validated path of %s",
-  (path) => {
+  async (path) => {
     for (const method of ["GET", "HEAD"]) {
-      const response = request(`${path}?code=example&state=example#ignored`, { method })
+      const response = await request(`${path}?code=example&state=example#ignored`, { method })
       expect(response.status).toBe(302)
       expect(response.headers.get("location")).toBe(`https://cloud.magi.bvlt.run${path}#`)
       expect(response.headers.get("referrer-policy")).toBe("no-referrer")
       expect(response.headers.get("cache-control")).toBe("no-store")
     }
-    expect(request(path, { method: "POST" }).headers.has("location")).toBe(false)
-    expect(request(path, { headers: { Authorization: "Bearer example" } }).headers.has("location")).toBe(false)
+    expect((await request(path, { method: "POST" })).headers.has("location")).toBe(false)
+    expect((await request(path, { headers: { Authorization: "Bearer example" } })).headers.has("location")).toBe(false)
   },
 )
 
@@ -40,9 +40,9 @@ test.each([
   "/oauth/authorize?state=example",
   "/oauth/token",
   "/.well-known/oauth-authorization-server",
-])("never redirects or proxies %s", (path) => {
+])("never redirects or proxies %s", async (path) => {
   for (const method of ["GET", "OPTIONS", "POST"]) {
-    const response = request(path, { method })
+    const response = await request(path, { method })
     expect(response.status).toBe(410)
     expect(response.headers.has("location")).toBe(false)
   }
@@ -50,7 +50,7 @@ test.each([
 
 test.each(["/s/not-an-id", `/s/${id}/other`, `/t/${id}/magi/${id}`, "//example.org", "/unknown"])(
   "rejects unknown paths: %s",
-  (path) => expect(request(path).status).toBe(404),
+  async (path) => expect((await request(path)).status).toBe(404),
 )
 
 test("the replacement service worker retires only Magi shell caches", async () => {

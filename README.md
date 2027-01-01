@@ -276,7 +276,10 @@ Cloud delivery, branch isolation and blocked private redirects.
 
 ### Desktop releases
 
-Download from [GitHub Releases](https://github.com/colus001/magi/releases).
+Download from the [Magi site](https://magi.bvlt.run/#download) or browse
+[all GitHub releases](https://github.com/colus001/magi/releases). The site
+automatically selects the newest complete stable desktop version, or the
+newest complete preview when no stable build is available.
 Choose `mac-arm64` for Apple Silicon,
 `mac-x64` for Intel, `win-x64` for Windows, or `linux-x86_64` (AppImage) or
 `linux-amd64` (Debian) for Linux. Check the downloaded file against `SHA256SUMS`

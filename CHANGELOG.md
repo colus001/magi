@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 — 2027-01-01
+
+- Sign Apple Silicon and Intel apps with Developer ID and notarize both the
+  apps and disk images with Apple. Verify the stapled tickets before publication.
+- Add permanent [download links](https://magi.bvlt.run/#download) with the
+  current version, signing status, checksums, release notes and matching source.
+
 ## 0.1.1 — 2026-12-31
 
 - Show one question at a time in the composer on web, desktop and iOS. Review

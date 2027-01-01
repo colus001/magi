@@ -158,7 +158,7 @@ MCP는 대화 중 외부 서비스의 도구를 쓰는 연결 방식입니다. �
 
 [다운로드](#download)에서 Mac은 이 Mac에 관하여의 칩에 따라 Apple Silicon 또는 Intel을, Windows는 x64 설치 파일을 고릅니다. Linux x64는 AppImage에 실행 권한을 주거나 Debian 패키지를 설치하세요.
 
-시험판은 macOS 공증과 Windows 서명이 없어 설치가 차단될 수 있습니다. [릴리스](https://github.com/colus001/magi/releases)의 서명 안내와 SHA256SUMS를 확인하세요.
+0.1.2부터 두 Mac 버전 모두 Developer ID로 서명하고 Apple 공증을 받습니다. Windows는 서명되지 않은 설치 파일을 차단할 수 있습니다. [GitHub 릴리스](https://github.com/colus001/magi/releases)에서 해당 버전의 서명 상태를 확인하고, 다운로드한 파일의 SHA-256 값을 `SHA256SUMS`와 비교하세요.
 
 ## 휴대폰에서 이어가기
 

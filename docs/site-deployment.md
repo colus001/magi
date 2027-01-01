@@ -20,9 +20,24 @@ pnpm check --filter=@magi/site... --output-logs=errors-only
 pnpm --filter @magi/site worker:check
 ```
 
-The last command runs Wrangler in dry-run mode and does not publish. Review the
-desktop links in `apps/site/src/release.ts` against the public release assets.
+The last command runs Wrangler in dry-run mode and does not publish.
 The site and the downloadable desktop app have independent source tags.
+
+## Desktop downloads
+
+Publishing a desktop release needs no site deployment. The Worker reads the public
+GitHub releases list, ignores drafts and unrelated tags, and requires all seven
+installers plus `SHA256SUMS`. The highest stable desktop version wins; until there
+is one, the highest complete preview wins. Keep the per-platform signing lines
+in `.github/workflows/desktop.yml` in sync with `apps/site/downloads.ts`.
+
+Check `/download/latest.json`, then compare the `Location` headers for
+`/download/{mac-arm64,mac-x64,mac-arm64.zip,mac-x64.zip,windows,linux,debian}`
+and `/download/{release,source,checksums}` with the same tag. The Worker caches
+metadata for five minutes at each edge location. During a GitHub outage it can
+reuse a cached result for up to a day. Without one it sends visitors to GitHub
+Releases and returns 503 for metadata. For a rollback, withdraw the affected
+release and check the selected version again after cache refresh.
 
 ## First cutover
 

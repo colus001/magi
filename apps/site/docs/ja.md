@@ -158,7 +158,7 @@ MCP を通じて会話から外部サービスのツールを使えます。引�
 
 [ダウンロード](#download) で、Mac は「この Mac について」のチップに合わせて Apple Silicon か Intel を選びます。Windows は x64 版、Linux x64 は実行権限を付けた AppImage または Debian パッケージを使います。
 
-プレビュー版は macOS 未公証、Windows 未署名のため、インストールを制限される場合があります。[リリース](https://github.com/colus001/magi/releases) の署名情報と SHA256SUMS を確認してください。
+0.1.2 以降、両方の Mac 版は Developer ID で署名し、Apple の公証を取得しています。Windows では未署名のインストーラーがブロックされる場合があります。[GitHub Releases](https://github.com/colus001/magi/releases) で該当バージョンの署名状況を確認し、ファイルの SHA-256 値を `SHA256SUMS` と照合してください。
 
 ## スマートフォンで続ける
 

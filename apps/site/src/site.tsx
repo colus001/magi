@@ -19,7 +19,18 @@ import {
 } from "lucide-react"
 import { copy, type Copy } from "@magi/i18n/site"
 import { Demo } from "./demo"
-import { desktopOS, desktopSource, installers, release, repository, version, webApp } from "./release"
+import {
+  checksums,
+  desktopOS,
+  desktopSource,
+  installers,
+  isDesktopRelease,
+  latest,
+  release,
+  repository,
+  webApp,
+  type DesktopRelease,
+} from "./release"
 import { guidePath } from "./docs/paths"
 
 const shortName = { en: "EN", ko: "KO", ja: "JA", "zh-Hans": "简中" }
@@ -158,9 +169,21 @@ export function Preferences({
 export function Site({ initialLocale, source = repository }: { initialLocale: Locale; source?: string }) {
   const [locale, setLocale] = useState(initialLocale)
   const [os, setOs] = useState("")
+  const [desktop, setDesktop] = useState<DesktopRelease>()
   const text = copy(locale)
   useEffect(() => {
     setOs(desktopOS(navigator.userAgent, navigator.maxTouchPoints))
+    const controller = new AbortController()
+    fetch(latest, { credentials: "omit", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return
+        const data: unknown = await response.json()
+        if (isDesktopRelease(data)) setDesktop(data)
+      })
+      .catch(() => {
+        // Fixed links still work without release metadata.
+      })
+    return () => controller.abort()
   }, [])
   useEffect(() => {
     document.documentElement.lang = locale
@@ -218,7 +241,13 @@ export function Site({ initialLocale, source = repository }: { initialLocale: Lo
         </section>
         <section className="section" id="download">
           <h2>
-            {text.download} <span>Magi {version}</span>
+            {text.download}{" "}
+            {desktop && (
+              <span>
+                Magi {desktop.version}
+                {desktop.prerelease && ` · ${text.prerelease}`}
+              </span>
+            )}
           </h2>
           <div className="downloads grid md:grid-cols-3">
             {Object.entries(installers).map(([platform, files]) => (
@@ -230,17 +259,27 @@ export function Site({ initialLocale, source = repository }: { initialLocale: Lo
                     {label}
                   </a>
                 ))}
+                {platform === "macOS" && desktop?.macNotarized != null && (
+                  <p>{desktop.macNotarized ? text.notarized : text.notNotarized}</p>
+                )}
+                {platform === "Windows" && desktop?.windowsSigned != null && (
+                  <p>{desktop.windowsSigned ? text.signed : text.unsigned}</p>
+                )}
               </div>
             ))}
           </div>
-          <p>
-            {text.prerelease}{" "}
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <a href={release}>
               {text.release} <ArrowUpRight size={14} />
             </a>
-            {" · "}
+            <a href={checksums}>
+              SHA256SUMS <Download size={14} />
+            </a>
             <a href={desktopSource}>
               {text.source} <ArrowUpRight size={14} />
+            </a>
+            <a href={`${repository}/releases`}>
+              {text.allReleases} <ArrowUpRight size={14} />
             </a>
           </p>
         </section>
