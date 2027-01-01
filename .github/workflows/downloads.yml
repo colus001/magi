@@ -1,0 +1,65 @@
+name: Refresh desktop downloads
+
+on:
+  # Releases created by GITHUB_TOKEN do not trigger another release event.
+  workflow_run:
+    workflows: ["Desktop release"]
+    types: [completed]
+  release:
+    types: [published, edited, released, unpublished, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: desktop-downloads
+
+jobs:
+  refresh:
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'desktop-v')) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # Only run the reviewed selector on main. Never execute workflow artifacts.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/heads/main
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Select the current complete release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            node --input-type=module -e '
+              import { readFileSync } from "node:fs"
+              import { selectRelease } from "./apps/site/downloads.ts"
+              const pages = JSON.parse(readFileSync(0, "utf8"))
+              if (!pages.length || !pages.every(Array.isArray)) throw new Error("Invalid releases response")
+              console.log(JSON.stringify(selectRelease(pages.flat()) ?? null))
+            ' > "$RUNNER_TEMP/latest.json"
+      - name: Publish the public version and signing status
+        shell: bash
+        run: |
+          if git ls-remote --exit-code --heads origin refs/heads/desktop-downloads; then
+            git fetch --depth=1 origin refs/heads/desktop-downloads
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan desktop-downloads
+          fi
+          cp "$RUNNER_TEMP/latest.json" latest.json
+          git add latest.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(site): update desktop download metadata"
+          git push origin HEAD:refs/heads/desktop-downloads

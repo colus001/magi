@@ -66,7 +66,7 @@ test("fixed URLs and release metadata share one five-minute cache and never rela
       put: async (key: string, value: Response) => store.set(key, value),
     }),
   })
-  const github = vi.fn(async (_url: string, _init: RequestInit) => Response.json([build("1.2.3")]))
+  const github = vi.fn(async (_url: string, _init: RequestInit) => Response.json(selectRelease([build("1.2.3")])))
   vi.stubGlobal("fetch", github)
   const tag = "desktop-v1.2.3"
   const base = `${repository}/releases/download/${tag}`
@@ -90,13 +90,22 @@ test("fixed URLs and release metadata share one five-minute cache and never rela
   expect(await (await request("latest.json")).json()).toMatchObject({ version: "1.2.3" })
   expect(github).toHaveBeenCalledTimes(1)
   const [url, init] = github.mock.calls[0]
-  expect(url).toBe("https://api.github.com/repos/colus001/magi/releases?per_page=100")
+  expect(url).toBe("https://raw.githubusercontent.com/colus001/magi/desktop-downloads/latest.json")
   expect(new Headers(init.headers).has("Cookie")).toBe(false)
   vi.setSystemTime(Date.now() + 300_000)
   github.mockResolvedValueOnce(new Response(null, { status: 403 }))
   expect(await (await request("latest.json")).json()).toMatchObject({ version: "1.2.3" })
-  github.mockResolvedValueOnce(Response.json([build("1.2.4")]))
+  github.mockResolvedValueOnce(Response.json(selectRelease([build("1.2.4")])))
   expect(await (await request("latest.json")).json()).toMatchObject({ version: "1.2.4" })
+})
+
+test("invalid catalog versions cannot control redirect paths and a withdrawn release has no metadata", async () => {
+  const data = selectRelease([build("1.2.3")])
+  const github = vi.fn(async () => Response.json({ ...data, version: "../other" }))
+  vi.stubGlobal("fetch", github)
+  expect((await request("mac-x64")).headers.get("location")).toBe(`${repository}/releases#`)
+  github.mockResolvedValueOnce(Response.json(null))
+  expect((await request("latest.json")).status).toBe(503)
 })
 
 test("rejects unknown targets and unsafe requests; a cold outage links to the release list", async () => {
