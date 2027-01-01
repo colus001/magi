@@ -158,7 +158,13 @@
 
 在[下载页](#download)，Mac 用户根据“关于本机”中的芯片选择 Apple Silicon 或 Intel。Windows 使用 x64 安装程序。Linux x64 可为 AppImage 添加执行权限或安装 Debian 软件包。
 
-从 0.1.2 起，两个 Mac 版本均已通过 Developer ID 签名和 Apple 公证。Windows 可能会阻止未签名的安装程序。请在 [GitHub Releases](https://github.com/colus001/magi/releases) 中查看对应版本的签名状态，并将文件的 SHA-256 值与 `SHA256SUMS` 进行比对。
+## 安装遇到问题？
+
+- **macOS 无法打开 Magi。** 在苹果菜单的“关于本机”中查看芯片或处理器。Apple M 系列芯片请选择 Apple Silicon 版，Intel 处理器请选择 Intel 版。打开 DMG，将 Magi 拖到“应用程序”文件夹后再启动。如果系统提示文件已损坏，请删除该文件并[从官网下载](#download)。
+- **Windows SmartScreen 阻止安装。** 取消安装。在 PowerShell 中输入 `Get-FileHash` 和一个空格，将安装程序拖入窗口，然后按回车键。在 [GitHub 对应版本的发布页](https://github.com/colus001/magi/releases)打开 `SHA256SUMS`，找到同名文件并核对 SHA-256 值。如果不一致，请删除安装程序。
+- **Linux 提示没有权限运行 AppImage。** 右键点击文件，在“属性 → 权限”中允许将文件作为程序运行。如果 Debian x64 提示 FUSE 错误，请安装 DEB 软件包。
+
+如果安全警告持续出现，请保持安全防护开启，使用 [Magi 网页版](https://cloud.magi.bvlt.run/)。如果设备由公司或学校管理，请联系管理员安装。
 
 ## 在手机上继续
 

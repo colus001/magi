@@ -19,6 +19,9 @@ test.each(locales)("renders the %s site and example conversations without a brow
   expect(page).toContain(`href="${desktopSource}"`)
   expect(page).toContain(`href="${source}"`)
   expect(page).toContain(`href="./${guidePath(locale)}"`)
+  const downloads = page.split('id="download"')[1].split("</section>")[0]
+  expect(downloads).toContain(`href="./${guidePath(locale, "devices")}?section=1"`)
+  expect(downloads).toContain(text.installHelp)
   for (const { title, turns } of text.chats) {
     expect(page).toContain(title)
     expect(turns).toHaveLength(3)

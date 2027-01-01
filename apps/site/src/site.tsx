@@ -3,6 +3,7 @@ import { languageNames, locales, type Locale } from "@magi/i18n"
 import {
   ArrowUpRight,
   ChevronDown,
+  CircleHelp,
   Download,
   Earth,
   Globe,
@@ -259,16 +260,13 @@ export function Site({ initialLocale, source = repository }: { initialLocale: Lo
                     {label}
                   </a>
                 ))}
-                {platform === "macOS" && desktop?.macNotarized != null && (
-                  <p>{desktop.macNotarized ? text.notarized : text.notNotarized}</p>
-                )}
-                {platform === "Windows" && desktop?.windowsSigned != null && (
-                  <p>{desktop.windowsSigned ? text.signed : text.unsigned}</p>
-                )}
               </div>
             ))}
           </div>
           <p className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <a href={`./${guidePath(locale, "devices")}?section=1`}>
+              <CircleHelp size={15} /> {text.installHelp}
+            </a>
             <a href={release}>
               {text.release} <ArrowUpRight size={14} />
             </a>

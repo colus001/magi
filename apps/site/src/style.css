@@ -605,10 +605,6 @@ footer.section {
 .downloads h3 {
   margin-top: 0;
 }
-.downloads p {
-  margin-top: auto;
-  padding-top: 12px;
-}
 #download .downloads a {
   width: fit-content;
   display: flex;
