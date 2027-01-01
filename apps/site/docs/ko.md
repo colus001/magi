@@ -158,7 +158,13 @@ MCP는 대화 중 외부 서비스의 도구를 쓰는 연결 방식입니다. �
 
 [다운로드](#download)에서 Mac은 이 Mac에 관하여의 칩에 따라 Apple Silicon 또는 Intel을, Windows는 x64 설치 파일을 고릅니다. Linux x64는 AppImage에 실행 권한을 주거나 Debian 패키지를 설치하세요.
 
-0.1.2부터 두 Mac 버전 모두 Developer ID로 서명하고 Apple 공증을 받습니다. Windows는 서명되지 않은 설치 파일을 차단할 수 있습니다. [GitHub 릴리스](https://github.com/colus001/magi/releases)에서 해당 버전의 서명 상태를 확인하고, 다운로드한 파일의 SHA-256 값을 `SHA256SUMS`와 비교하세요.
+## 설치가 안 되나요?
+
+- **macOS에서 Magi를 열 수 없어요.** Apple 메뉴 → **이 Mac에 관하여**에서 칩이나 프로세서를 확인하세요. Apple M 시리즈는 Apple Silicon용, Intel은 Intel용 DMG를 열고 Magi를 **응용 프로그램** 폴더로 옮겨 실행하세요. 손상됐다는 경고가 뜨면 해당 파일을 삭제하고 [공식 다운로드 페이지](#download)에서 다시 받으세요.
+- **Windows SmartScreen이 설치를 차단해요.** 설치를 취소하고 PowerShell에서 `Get-FileHash` 뒤에 공백을 한 칸 입력하세요. 설치 파일을 창에 끌어다 놓고 Enter를 누르세요. 출력된 SHA-256 값이 [해당 버전의 GitHub 릴리스](https://github.com/colus001/magi/releases)에 있는 `SHA256SUMS`의 같은 파일명 옆 값과 다르면 파일을 삭제하세요.
+- **Linux에서 AppImage 실행 권한이 없다고 나와요.** 파일을 우클릭하고 **속성 → 권한**에서 프로그램으로 실행을 허용하세요. Debian x64에서 FUSE 오류가 나면 DEB 패키지를 설치하세요.
+
+보안 경고가 계속되면 보호 기능을 끄지 말고 [웹에서 Magi를 여세요](https://cloud.magi.bvlt.run/). 회사나 학교 기기라면 관리자에게 설치를 요청하세요.
 
 ## 휴대폰에서 이어가기
 
